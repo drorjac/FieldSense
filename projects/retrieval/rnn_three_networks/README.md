@@ -27,6 +27,11 @@ radar on all three networks, and at held-out gauges in Emilia-Romagna and New Yo
 Gothenburg's ten municipal gauges it has the lower RMSE, bias and false-alarm rate, while the
 nearby-link map keeps a slightly higher correlation (0.87 vs 0.85).
 
+> **OpenMesh version.** The NYC numbers here were computed on OpenMesh v1 (the ESSD record,
+> 103 sublinks, Oct 2023 - Jun 2024). The code now reads v2 (OpenMesh 2.0.0,
+> [doi:10.5281/zenodo.23283445](https://doi.org/10.5281/zenodo.23283445)) by default; run with
+> `OPENMESH_DATASET=v1` to reproduce them. Link ids differ between the versions.
+
 ## What made the difference
 
 Validation RMSE picked each step (test weeks never used); test weeks shown for the record

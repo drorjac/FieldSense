@@ -17,7 +17,7 @@ Each :class:`Network` gives the same three things for any window of its record:
 |---|---|---|---|
 | ``openmrg`` (Gothenburg, JJA 2015) | 728 sublinks, TSL+RSL at 10 s -> 1 min | 30 Netatmo PWS (5 min), 10 city gauges (1 min), 1 SMHI (15 min) | SMHI C-band composite, 5 min, 2 km |
 | ``openrainer`` (Emilia-Romagna, 2021-22) | 151 links x 2 channels, TSL+RSL, 1 min | 319 ARPAE gauges (15 min) | ARPAE composite, 15-min totals |
-| ``openmesh`` (New York City, Oct 2023 - Jun 2024) | 103 sublinks, RSL only, 1 min | 37 WU PWS (5 min), 4 ASOS (hourly) | MRMS Pass 2, hourly, 0.01 deg |
+| ``openmesh`` (New York City, Oct 2023 - May 2026; v1 to Jun 2024) | 732 sublinks (v1: 103), RSL only, 1 min to Apr 2025 | 37 WU PWS (5 min), 4 ASOS (hourly) | MRMS Pass 2, hourly, 0.01 deg |
 
 Hourly radar grids are cached per month under ``dataset/open_datasets/<folder>/processed/``.
 Time labels: every accumulation here is converted to hour-ENDING (the hour labelled 12:00
@@ -456,6 +456,11 @@ class OpenMesh(Network):
                         source="MRMS MultiSensor QPE 01H Pass 2", time_label="end of hour (UTC)")
 
 
+def _openmesh_period() -> tuple:
+    from core.opensense import openmesh as om
+    return om.PERIOD[om.active()]
+
+
 NETWORKS = {
     "openmrg": OpenMRG("openmrg", "OpenMRG (Gothenburg)", Domain(57.30, 58.00, 11.55, 12.55, "openmrg"),
                        ("2015-06-01", "2015-09-01"), 0.02, "OpenMRG_Sweden",
@@ -464,8 +469,9 @@ NETWORKS = {
                              Domain(43.75, 45.00, 9.25, 12.65, "openrainer"),
                              ("2021-01-01", "2023-01-01"), 0.02, "OpenRainER_Italy",
                              point_names=("gauges",)),
+    # links: OpenMesh v2 to 2026-05-31 (v1 to 2024-07-01); the WU PWS end 2024-07-01
     "openmesh": OpenMesh("openmesh", "OpenMesh (New York City)", OPENMESH,
-                         ("2023-10-29", "2024-07-01"), 0.01, "OpenMesh_NYC",
+                         _openmesh_period(), 0.01, "OpenMesh_NYC",
                          point_names=("pws", "asos")),
 }
 

@@ -57,16 +57,33 @@ CML (1-min TSL + RSL), automatic weather stations and radar. Covi & Roversi,
 Months are unpacked on demand into the folders above, so after a run the shared
 store may hold more months than before.
 
-### OpenMesh — New York City, Oct 2023 – Jul 2024
-NYC Mesh community-network links (RSL only, no TSL) and Weather Underground PWS.
-Jacoby et al. (2026), ESSD, [doi:10.5194/essd-18-5817-2026](https://doi.org/10.5194/essd-18-5817-2026);
-links [doi:10.5281/zenodo.15287692](https://doi.org/10.5281/zenodo.15287692) (CC BY 4.0),
-PWS [doi:10.5281/zenodo.17508286](https://doi.org/10.5281/zenodo.17508286) (CC BY-NC 4.0).
+### OpenMesh — New York City, Oct 2023 – May 2026
+NYC Mesh community-network links (RSL only, no TSL). Jacoby et al. (2026), ESSD,
+[doi:10.5194/essd-18-5817-2026](https://doi.org/10.5194/essd-18-5817-2026).
+Two versions of the links; **v2 is the default**, `OPENMESH_DATASET=v1` reads v1
+(`core.opensense.openmesh.use("v1")` in a session). cml_ids are not shared between the
+two, and most v1 60 GHz paths are not in v2, so a v1 link list (`nyc_rain_maps`'
+`shared8`, `results/link_selection/`) is valid for v1 only.
+
+- **v2**: OpenMesh 2.0.0, [doi:10.5281/zenodo.23283445](https://doi.org/10.5281/zenodo.23283445) (CC BY 4.0).
+  359 CMLs / 732 sublinks (38 CMLs at 57–71 GHz, 6 at 24 GHz, 315 at 5 GHz),
+  2023-10-29 → 2026-05-31; 1-min `rsl` to 2025-04-21, then only the poll-window mean
+  `rsl_avg` (hourly / 6 min), which the loader uses where `rsl` is missing. Has ASOS,
+  GHCN-Daily and 10 MRMS days; **no PWS**.
+  Get it: `python -m core.opensense.fetch --dataset openmesh_v2` once the record's files are
+  public (they are restricted as of 2026-10-13), or download `openmesh-2.0.0.zip` and set
+  `OPENMESH_V2` to the zip, the unpacked `openmesh-2.0.0/` folder or its parent.
+- **v1**: the ESSD record, links [doi:10.5281/zenodo.15287692](https://doi.org/10.5281/zenodo.15287692) (CC BY 4.0).
+  75 links / 103 sublinks, 1 min, 2023-10-29 → 2024-07-01.
+- **WU PWS** (both versions), [doi:10.5281/zenodo.17508286](https://doi.org/10.5281/zenodo.17508286)
+  (CC BY-NC 4.0): 37 stations, 2023-10-29 → 2024-07-01.
 
 | file | what it is | read by |
 |---|---|---|
-| `openmesh/release_v1/zips/OpenMesh.zip`, `PWS_NYC_WU.zip` | the two Zenodo packages | `fetch --dataset openmesh[_pws]` writes them |
-| `openmesh/release_v1/ds_openmesh.nc` | 75 links × 3 sublinks, 1-min RSL (dBm), 2023-10-29 → 2024-07-01 | `core.opensense.openmesh`, `networks.OpenMesh`, `nyc_rain_maps` |
+| `openmesh/release/openmesh-2.0.0.zip` | the v2 Zenodo package (515 MB) | `fetch --dataset openmesh_v2` writes it; unpacked on first use |
+| `openmesh/release/openmesh-2.0.0/data/links/openmesh_links.nc`, `links_metadata.csv` | v2 links: `rsl`, `rsl_avg`, `rsl_max` (dBm) | `core.opensense.openmesh`, `networks.OpenMesh`, `nyc_rain_maps` |
+| `openmesh/release_v1/zips/OpenMesh.zip`, `PWS_NYC_WU.zip` | the v1 and PWS Zenodo packages | `fetch --dataset openmesh[_pws]` writes them |
+| `openmesh/release_v1/ds_openmesh.nc` | v1 links: 75 links × 3 sublinks, 1-min RSL (dBm), 2023-10-29 → 2024-07-01 | `core.opensense.openmesh` with `OPENMESH_DATASET=v1`, `networks.OpenMesh`, `nyc_rain_maps` |
 | `openmesh/release_v1/links_metadata.csv` | per-sublink sites, frequency, length, polarization | same |
 | `openmesh/release_v1/pws_wu_os.nc`, `pws_metadata.csv` | 37 WU PWS, ~5-min rain (mm), one group per station | same |
 | `openmesh/weather/raw_fetch/iem_cache/asos1min_*.csv`, `metar_*.csv`, `asos_*.csv` | ASOS 1-min and METAR reports (NYC, LGA, JFK, EWR) pulled from IEM, per request window | `core.asos`, `core.radar.nexrad` (download on miss) |

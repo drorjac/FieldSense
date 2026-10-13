@@ -56,7 +56,11 @@ OPENRAINER_MONTHLY = {
     "RADref": "openrainer/weather/rad_ref",
 }
 
-# --- OpenMesh (NYC Mesh; zenodo 15287692 + 17508286 for the PWS) -------------
+# --- OpenMesh (NYC Mesh) ------------------------------------------------------
+# v2 (default): OpenMesh 2.0.0, zenodo 23283445 - links, ASOS, GHCN, MRMS days
+OPENMESH_V2_DOWNLOAD = "openmesh/release"                 # openmesh-2.0.0.zip
+OPENMESH_V2 = "openmesh/release/openmesh-2.0.0"           # the unpacked record (data/links/...)
+# v1: the ESSD record, zenodo 15287692; WU PWS (both versions) zenodo 17508286
 OPENMESH_RELEASE = "openmesh/release_v1"                  # ds_openmesh.nc, pws_wu_os.nc, metadata
 OPENMESH_ZIPS = "openmesh/release_v1/zips"                # OpenMesh.zip, PWS_NYC_WU.zip
 IEM_CACHE = "openmesh/weather/raw_fetch/iem_cache"        # ASOS 1-min + METAR pulls (IEM)

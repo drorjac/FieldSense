@@ -1,15 +1,26 @@
 """OpenMesh NYC wireless-link dataset (and its companion PWS gauge dataset).
 
-OpenMesh (Jacoby et al., Zenodo 10.5281/zenodo.15287692, CC BY 4.0) holds 1-min received
-signal level (RSL, dBm) from the NYC Mesh community network: 75 links x up to 3
-sublinks, of which **103 sublinks** carry data, 2023-10-29 .. 2024-07-01 UTC, in the
-OpenSense CML NetCDF convention: ``rsl(cml_id, sublink_id, time)`` with per-sublink
-``frequency`` (MHz), ``polarization`` and per-link ``length`` (m) and site coordinates.
-There is no transmitted-power (TSL) variable; TSL is constant and taken as 0 dBm, so
-total loss = -RSL and only *changes* in RSL matter.
+Two versions of the links are readable; **v2 is the default**:
+
+* **v2** - OpenMesh 2.0.0 (Zenodo 10.5281/zenodo.23283445, CC BY 4.0): 359 CMLs x up
+  to 4 sublinks, 732 configured, 2023-10-29 .. 2026-05-31 UTC (38 CMLs at 57-71 GHz,
+  6 at 24 GHz, 315 at 5 GHz). ``rsl`` is 1 min up to 2025-04-21; after that the
+  network kept only the window mean ``rsl_avg`` (hourly / 6-min polls), which
+  :func:`load_links` uses where ``rsl`` is missing.
+* **v1** - the ESSD record (Zenodo 10.5281/zenodo.15287692, CC BY 4.0): 75 links x up to
+  3 sublinks, **103 sublinks** with data, 1 min, 2023-10-29 .. 2024-07-01 UTC.
+
+Pick one with ``OPENMESH_DATASET=v1|v2`` or :func:`use`. cml_ids are **not shared**
+between versions (v1 ``"8"`` and v2 ``"8"`` are different paths), and most v1 60 GHz
+paths are not in v2. Both files follow the OpenSense CML convention:
+``rsl(cml_id, sublink_id, time)`` with per-sublink ``frequency`` (MHz), ``polarization``
+and per-link ``length`` (m) and site coordinates. There is no transmitted-power (TSL)
+variable; TSL is constant and taken as 0 dBm, so total loss = -RSL and only *changes*
+in RSL matter.
 
 The companion PWS dataset (Zenodo 10.5281/zenodo.17508286, CC BY-NC 4.0) has 37 Weather
-Underground stations, one NetCDF group each, ~5-min ``rainfall_amount`` (mm).
+Underground stations, one NetCDF group each, ~5-min ``rainfall_amount`` (mm),
+2023-10-29 .. 2024-07-01. v2 has no PWS, so :func:`load_pws` reads this record for both.
 
 The central in-memory object is a **link set**: an ``xarray.Dataset`` with ``rsl(link,
 time)`` where ``link`` is a flat ``"<cml_id>/<sublink_id>"`` label, and link metadata
@@ -24,8 +35,8 @@ import logging
 import os
 import shutil
 import zipfile
+from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import Iterable, Mapping
 
 import numpy as np
 import pandas as pd
@@ -37,25 +48,63 @@ from core.opensense import fetch
 log = logging.getLogger(__name__)
 
 # inputs, from ~/data/cml (or data/interim): see core/data_paths.py
-RAW = dp.data_path(dp.OPENMESH_ZIPS)            # OpenMesh.zip, PWS_NYC_WU.zip
+RAW = dp.data_path(dp.OPENMESH_ZIPS)            # v1: OpenMesh.zip, PWS_NYC_WU.zip
 EXTRACTED = dp.data_path(dp.OPENMESH_RELEASE)   # their contents
+V2_RAW = dp.data_path(dp.OPENMESH_V2_DOWNLOAD)  # v2: openmesh-2.0.0.zip
+V2_RECORD = dp.data_path(dp.OPENMESH_V2)        # its contents
 
 OPENMESH_FILE = "ds_openmesh.nc"
 LINKS_META_FILE = "links_metadata.csv"
 PWS_FILE = "pws_wu_os.nc"
 PWS_META_FILE = "pws_metadata.csv"
+V2_ZIP = "openmesh-2.0.0.zip"
+V2_LINKS = Path("data") / "links" / "openmesh_links.nc"
+
+VERSIONS = ("v2", "v1")
+DEFAULT = "v2"
+DOI = {"v1": "10.5281/zenodo.15287692", "v2": "10.5281/zenodo.23283445"}
+PERIOD = {"v1": ("2023-10-29", "2024-07-01"), "v2": ("2023-10-29", "2026-06-01")}
+
+_active: str | None = None
+
+
+# ------------------------------------------------------------------ which version
+
+
+def use(version: str) -> str:
+    """Make ``version`` ('v1' or 'v2') the one every loader reads in this process."""
+    global _active
+    _active = _check(version)
+    return _active
+
+
+def active() -> str:
+    """The version loaders read: :func:`use`, else ``$OPENMESH_DATASET``, else v2."""
+    return _active or _check(os.environ.get("OPENMESH_DATASET", DEFAULT))
+
+
+def _check(version: str) -> str:
+    v = str(version).lower().strip()
+    if v not in VERSIONS:
+        raise ValueError(f"OpenMesh version must be one of {VERSIONS}, got {version!r}")
+    return v
 
 
 # ------------------------------------------------------------------ locate / fetch
 
 
-def openmesh_path(download: bool = True) -> Path:
-    """Path to ``ds_openmesh.nc``.
+def openmesh_path(download: bool = True, version: str | None = None) -> Path:
+    """Path to the links file of ``version`` (default: :func:`active`).
 
-    Resolution: ``$OPENMESH_NC`` (a copy you already have) -> ``~/data/cml/openmesh/release_v1/`` ->
-    download ``OpenMesh.zip`` from Zenodo with :mod:`core.opensense.fetch` (checksum
-    verified) and extract it, if ``download``.
+    v2: ``$OPENMESH_V2`` (the unpacked ``openmesh-2.0.0/`` folder, its parent, the
+    zip, or the ``.nc`` itself) -> ``~/data/cml/openmesh/release/openmesh-2.0.0/`` ->
+    the zip next to it, unpacked -> download the zip from Zenodo, if ``download``.
+
+    v1: ``$OPENMESH_NC`` -> ``~/data/cml/openmesh/release_v1/`` -> download
+    ``OpenMesh.zip`` from Zenodo (checksum verified) and extract it, if ``download``.
     """
+    if (version or active()) == "v2":
+        return _locate_v2(download)
     return _locate("OPENMESH_NC", OPENMESH_FILE, "openmesh", "OpenMesh.zip",
                    (OPENMESH_FILE, LINKS_META_FILE, PWS_META_FILE), download)
 
@@ -83,6 +132,55 @@ def _locate(env: str, name: str, source: str, archive: str, members, download: b
     return path
 
 
+def _v2_links_in(root: Path) -> Path | None:
+    """The v2 links file under a folder, a zip, or the file itself; None if absent."""
+    if root.is_file() and root.suffix == ".nc":
+        return root
+    if root.is_file() and root.suffix == ".zip":
+        return _unpack_v2(root, root.parent)
+    for cand in [root / V2_LINKS, *sorted(root.glob(f"openmesh-*/{V2_LINKS}"))[::-1]]:
+        if cand.exists():
+            return cand
+    return None
+
+
+def _unpack_v2(zip_path: Path, dest: Path) -> Path:
+    """Unpack the v2 zip into ``dest`` (it holds one ``openmesh-<version>/`` folder)."""
+    with zipfile.ZipFile(zip_path) as z:
+        top = sorted({n.split("/")[0] for n in z.namelist()})
+        record = dest / top[0] if len(top) == 1 else dest
+        if not (record / V2_LINKS).exists():
+            log.info("unpacking %s into %s", zip_path, dest)
+            z.extractall(dest)
+    if not (record / V2_LINKS).exists():
+        raise FileNotFoundError(f"unpacked {zip_path.name} but found no {V2_LINKS} under {record}")
+    return record / V2_LINKS
+
+
+def _locate_v2(download: bool) -> Path:
+    local = os.environ.get("OPENMESH_V2")
+    if local:
+        found = _v2_links_in(Path(local).expanduser())
+        if found is None:
+            raise FileNotFoundError(f"$OPENMESH_V2={local} holds no OpenMesh v2 record ({V2_LINKS})")
+        return found
+    found = _v2_links_in(V2_RECORD)
+    if found is not None:
+        return found
+    zip_path = V2_RAW / V2_ZIP
+    hint = (f"download {V2_ZIP} from https://doi.org/{DOI['v2']} and set "
+            f"OPENMESH_V2=<zip or unpacked folder>, put it in {V2_RAW}, "
+            "or read v1 with OPENMESH_DATASET=v1")
+    if not zip_path.exists():
+        if not download:
+            raise FileNotFoundError(f"{V2_RECORD / V2_LINKS} not found; {hint}")
+        try:
+            fetch.fetch("openmesh_v2")
+        except (SystemExit, OSError, RuntimeError) as e:   # e.g. the record's files are not public yet
+            raise FileNotFoundError(f"could not download OpenMesh v2 ({e}); {hint}") from None
+    return _unpack_v2(zip_path, V2_RAW)
+
+
 def _extract(zip_path: Path, wanted: Mapping[str, str], dest: Path) -> None:
     """Extract members whose basename is a key of ``wanted`` to ``dest/<value>``."""
     dest.mkdir(parents=True, exist_ok=True)
@@ -101,48 +199,78 @@ _OPEN: dict[Path, xr.Dataset] = {}
 
 
 def open_openmesh(path: str | Path | None = None) -> xr.Dataset:
-    """Open ``ds_openmesh.nc`` lazily (nothing is read until selected).
+    """Open the links file of the active version lazily (nothing is read until selected).
 
-    The handle is opened once per process and reused: opening the same HDF5 file
-    through several live netCDF4 handles can crash the HDF5 library.
+    v1's ``polarisation`` is renamed ``polarization`` and ids are str, so both versions
+    have one shape. The handle is opened once per process and reused: opening the same
+    HDF5 file through several live netCDF4 handles can crash the HDF5 library.
     """
     p = Path(path or openmesh_path()).resolve()
     if p not in _OPEN:
-        _OPEN[p] = xr.open_dataset(p)
+        ds = xr.open_dataset(p)
+        if "polarisation" in ds.variables and "polarization" not in ds.variables:
+            ds = ds.rename({"polarisation": "polarization"})
+        _OPEN[p] = ds.assign_coords(cml_id=ds.cml_id.astype(str), sublink_id=ds.sublink_id.astype(str))
     return _OPEN[p]
+
+
+def signal_level(ds: xr.Dataset) -> xr.DataArray:
+    """RSL (dBm) of a selection: ``rsl``, filled with v2's ``rsl_avg`` where ``rsl`` is
+    missing (v2 stores only the window mean after 2025-04-21). Select first: this reads
+    the values it is given."""
+    level = ds["rsl"]
+    return level.fillna(ds["rsl_avg"]) if "rsl_avg" in ds.data_vars else level
 
 
 def link_label(cml_id, sublink_id) -> str:
     return f"{int(cml_id)}/{sublink_id}"
 
 
+def _availability(ds: xr.Dataset) -> xr.DataArray:
+    """Fraction of stamps with a signal, per (cml_id, sublink_id), over the full record.
+    v2's file is 2.5 years x 1436 sublinks: computed once and cached under OUTPUTS."""
+    if "rsl_avg" not in ds.data_vars:
+        return ds["rsl"].notnull().mean("time").load()
+    cache = dp.OUTPUTS / "openmesh" / f"availability_{ds.attrs.get('version', 'v2')}.nc"
+    if cache.exists():
+        return xr.open_dataarray(cache).load()
+    parts = []
+    for i in range(0, ds.sizes["cml_id"], 20):     # 20 links at a time: ~0.6 GB per read
+        c = ds.isel(cml_id=slice(i, i + 20))
+        parts.append((c["rsl"].notnull() | c["rsl_avg"].notnull()).mean("time").load())
+    avail = xr.concat(parts, "cml_id").rename("availability")
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    avail.to_netcdf(cache)
+    return avail
+
+
 def sublinks_table(ds: xr.Dataset | None = None, only_with_data: bool = True) -> pd.DataFrame:
     """One row per sublink with metadata and data availability.
 
-    Columns: ``cml_id, sublink_id, frequency (GHz), length (km), polarization,
+    Columns: ``cml_id, sublink_id, frequency (GHz), length (km), polarization ("v"/"h"),
     site_0_lat, site_0_lon, site_1_lat, site_1_lon, mid_lat, mid_lon, availability``
-    (fraction of non-NaN minutes over the full record). Indexed by link label.
-    With ``only_with_data`` (default) the 103 sublinks that carry data are returned.
+    (fraction of stamps with a signal over the full record). Indexed by link label.
+    Only configured sublinks (finite frequency) are listed; with ``only_with_data``
+    (default) those that never carry data are dropped too (v1: 103 sublinks remain).
     """
     ds = ds if ds is not None else open_openmesh()
-    avail = ds["rsl"].notnull().mean("time").load()
-    rows = []
-    for cml in ds.cml_id.values:
-        for sub in ds.sublink_id.values:
-            a = float(avail.sel(cml_id=cml, sublink_id=sub))
-            if only_with_data and a == 0:
-                continue
-            c = ds.sel(cml_id=cml)
-            rows.append({
-                "cml_id": int(cml), "sublink_id": str(sub),
-                "frequency": float(ds.frequency.sel(cml_id=cml, sublink_id=sub)) / 1000.0,
-                "length": float(c.length) / 1000.0,
-                "polarization": str(ds.polarization.sel(cml_id=cml, sublink_id=sub).values).lower(),
-                "site_0_lat": float(c.site_0_lat), "site_0_lon": float(c.site_0_lon),
-                "site_1_lat": float(c.site_1_lat), "site_1_lon": float(c.site_1_lon),
-                "availability": a,
-            })
-    df = pd.DataFrame(rows)
+    avail = _availability(ds).values
+    freq = ds["frequency"].values
+    length = ds["length"].values
+    pol = np.char.lower(ds["polarization"].values.astype(str))
+    pol = np.where(np.char.startswith(pol, "v"), "v", np.where(np.char.startswith(pol, "h"), "h", pol))
+    cml_ids, sub_ids = ds.cml_id.values, ds.sublink_id.values
+    ci, si = np.where(np.isfinite(freq))
+    df = pd.DataFrame({
+        "cml_id": cml_ids[ci].astype(int), "sublink_id": sub_ids[si].astype(str),
+        "frequency": freq[ci, si] / 1000.0, "length": length[ci] / 1000.0,
+        "polarization": pol[ci, si],
+        "site_0_lat": ds.site_0_lat.values[ci], "site_0_lon": ds.site_0_lon.values[ci],
+        "site_1_lat": ds.site_1_lat.values[ci], "site_1_lon": ds.site_1_lon.values[ci],
+        "availability": avail[ci, si].astype(float),
+    })
+    if only_with_data:
+        df = df[df.availability > 0].reset_index(drop=True)
     df["mid_lat"] = (df.site_0_lat + df.site_1_lat) / 2
     df["mid_lon"] = (df.site_0_lon + df.site_1_lon) / 2
     df.index = [link_label(r.cml_id, r.sublink_id) for r in df.itertuples()]
@@ -154,10 +282,11 @@ def load_links(start, end, links: Iterable[str] | Mapping[int, str] | None = Non
                ds: xr.Dataset | None = None) -> xr.Dataset:
     """Load a link set: ``rsl(link, time)`` in dBm for ``[start, end]`` (inclusive).
 
-    ``links`` may be ``None`` (all 103 sublinks with data), an iterable of labels
+    ``links`` may be ``None`` (all sublinks with data), an iterable of labels
     (``"8/sublink_1"``), or a ``{cml_id: sublink_id}`` mapping as used by
     implementation_2's ``sublink_choice``. Order is preserved. Gaps stay NaN; filling
-    is a method decision, made explicitly by the retrieval.
+    is a method decision, made explicitly by the retrieval. For v2 the level after
+    2025-04-21 is ``rsl_avg`` (see :func:`signal_level`), on that period's coarser stamps.
     """
     ds = ds if ds is not None else open_openmesh()
     table = sublinks_table(ds, only_with_data=False)
@@ -169,11 +298,12 @@ def load_links(start, end, links: Iterable[str] | Mapping[int, str] | None = Non
         labels = list(links)
     unknown = [lab for lab in labels if lab not in table.index]
     if unknown:
-        raise KeyError(f"unknown links: {unknown}")
+        raise KeyError(f"unknown links in OpenMesh {ds.attrs.get('version', active())}: {unknown}")
     meta = table.loc[labels]
 
-    sub = ds["rsl"].sel(time=slice(pd.Timestamp(start), pd.Timestamp(end)))
-    arrays = [sub.sel(cml_id=str(r.cml_id), sublink_id=r.sublink_id).values for r in meta.itertuples()]
+    sub = ds.sel(time=slice(pd.Timestamp(start), pd.Timestamp(end)))
+    arrays = [signal_level(sub.sel(cml_id=str(r.cml_id), sublink_id=r.sublink_id)).values
+              for r in meta.itertuples()]
     rsl = np.stack(arrays).astype("float32")
     coords = {"link": labels, "time": sub.time.values}
     for col in ["cml_id", "sublink_id", "frequency", "length", "polarization", "site_0_lat",
@@ -185,7 +315,8 @@ def load_links(start, end, links: Iterable[str] | Mapping[int, str] | None = Non
     out["rsl"].attrs = {"units": "dBm", "long_name": "received signal level"}
     out["frequency"].attrs["units"] = "GHz"
     out["length"].attrs["units"] = "km"
-    out.attrs = {"source": "OpenMesh (Zenodo 10.5281/zenodo.15287692)",
+    version = "v2" if "rsl_avg" in ds.data_vars else "v1"
+    out.attrs = {"source": f"OpenMesh {version} (Zenodo {DOI[version]})", "openmesh_version": version,
                  "start": str(pd.Timestamp(start)), "end": str(pd.Timestamp(end))}
     return out
 

@@ -27,6 +27,11 @@ MRMS from [NOAA's open-data archive](https://registry.opendata.aws/noaa-mrms-pds
 the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/). File locations:
 [`DATA.md`](../../../DATA.md).
 
+> **OpenMesh version.** The NYC numbers here were computed on OpenMesh v1 (the ESSD record,
+> 103 sublinks, Oct 2023 - Jun 2024). The code now reads v2 (OpenMesh 2.0.0,
+> [doi:10.5281/zenodo.23283445](https://doi.org/10.5281/zenodo.23283445)) by default; run with
+> `OPENMESH_DATASET=v1` to reproduce them. Link ids differ between the versions.
+
 ## In short
 
 - **Best link map: the RNN**, on every network, against the radar and at held-out gauges, on

@@ -36,7 +36,9 @@ from core.radar.mrms import MRMSClient
 
 log = logging.getLogger(__name__)
 
-# The 8 sublinks both implementations selected (by eye) for their events.
+# The 8 sublinks both implementations selected (by eye) for their events. OpenMesh v1
+# ids: v2 numbers links differently and keeps only 3 of these paths (v1 3/sublink_3,
+# 8/sublink_1 and 34/sublink_1 are v2 cml 17 or 25, 19 and 6).
 SHARED8 = ["3/sublink_3", "8/sublink_1", "12/sublink_2", "20/sublink_2", "31/sublink_1",
            "40/sublink_1", "45/sublink_1", "34/sublink_1"]
 
@@ -150,6 +152,9 @@ def select_links(link_set, start, end, qc: QCConfig | None = None):
     if isinstance(link_set, (list, tuple)):
         return list(link_set), pd.DataFrame(), {}
     if link_set == "shared8":
+        if om.active() != "v1":       # v1 ids; only 3 of the 8 paths are in v2, under other ids
+            raise ValueError("link_set 'shared8' names OpenMesh v1 sublinks; "
+                             "run with OPENMESH_DATASET=v1, or use 'selected' / 'qc'")
         return list(SHARED8), pd.DataFrame(), {}
     if link_set == "all":
         return list(om.sublinks_table().index), pd.DataFrame(), {}
