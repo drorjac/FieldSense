@@ -30,8 +30,6 @@ spatial_interpolation/
 ├── notebooks/
 │   ├── nowcasting.ipynb                # the pipeline from src/, faithful vs corrected (concise)
 │   └── advanced_models_colab_v2.ipynb  # Main working notebook — source of truth for all results
-├── paper/
-│   └── paper.tex                       # 5-page IEEE conference paper (IEEEtran) — target artifact
 ├── src/
 │   ├── config.py                       # NowcastConfig: splits, budgets, faithful/corrected
 │   ├── data.py                         # radar, gauges, links, per-link rain on one 15-min axis
