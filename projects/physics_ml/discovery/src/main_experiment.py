@@ -130,8 +130,12 @@ def analyze_data_only():
 
 
 if __name__ == "__main__":
-    # Choose mode
-    if len(sys.argv) > 1 and sys.argv[1] == "--analyze-only":
+    import argparse
+    ap = argparse.ArgumentParser(description="Train the hybrid rain retrieval model and write "
+                                             "the figures in results/.")
+    ap.add_argument("--analyze-only", action="store_true",
+                    help="only generate and analyse the synthetic data, no training")
+    if ap.parse_args().analyze_only:
         # Just data analysis
         config, gen = analyze_data_only()
     else:

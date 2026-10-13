@@ -6,6 +6,7 @@ Command line for link_weights.
 
 from __future__ import annotations
 
+import argparse
 import logging
 import sys
 import warnings
@@ -15,6 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def main() -> None:
+    argparse.ArgumentParser(description=__doc__,
+                            formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     from link_weights import study
