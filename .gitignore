@@ -75,6 +75,8 @@ dataset/open_datasets/*/processed/
 # files copied out of the OpenMRG archive (fetch.py downloads the originals)
 dataset/open_datasets/OpenMRG_Sweden/OpenMRG_Dataset_Paper.pdf
 dataset/open_datasets/OpenMRG_Sweden/Torslanda-event-2015-07-28/
+dataset/open_datasets/OpenMRG_Sweden/gauges/
+dataset/open_datasets/OpenMRG_Sweden/cml/*.csv
 
 # PR write-ups kept locally for review, not published
 docs/PRs/
