@@ -30,13 +30,13 @@ So the pipeline runs the same algorithms twice:
 
 | # | Stage | Module | Output |
 |---|---|---|---|
-| 1 | Fetch | `src/fetch.py` | raw archives from Zenodo, resumable, checksummed |
+| 1 | Fetch | `core/opensense/fetch.py` | raw archives from Zenodo, resumable, checksummed |
 | 2 | Ingest | `src/ingest_openmrg.py`, `src/ingest_openrainer.py` | OpenSense-1.0 `xarray` datasets |
-| 3 | Retrieve | `src/cml_retrieval.py` | CML attenuation → path rain rate |
+| 3 | Retrieve | `core/opensense/retrieval.py` | CML attenuation → path rain rate |
 | 4 | Merge | `src/merging.py` | thin wrapper over `mergeplg` methods |
 | 5 | Benchmark | `src/synthetic_benchmark.py` | method ranking against known truth |
-| 6 | Apply | `src/run_openmrg.py`, `src/run_openrainer.py` | rainfall maps + scores |
-| 7 | Visualize | `src/figures.py` | figures in `results/` |
+| 6 | Apply | `src/run_pipeline.py --dataset openmrg` (or `openrainer`) | rainfall maps + scores |
+| 7 | Visualize | `src/plots.py` | figures in `results/` |
 
 ## Methods compared
 
@@ -72,14 +72,13 @@ If P2 runs out of night, P0+P1 still stand alone as a complete result.
 
 ## Environment
 
-The repo's existing venv at `~/enviorments/FieldSense` has
-`include-system-site-packages = true`, and system `cftime`/`netCDF4` compiled
+A venv created with `include-system-site-packages = true` breaks here: system `cftime`/`netCDF4` compiled
 against NumPy 1.x collide with the venv's NumPy 2.4.6 — `import netCDF4` fails
 there. Rather than mutate a working environment, this project uses an isolated
 `.venv` at the repo root (already gitignored), pinned to `numpy<2`.
 
 ```bash
-.venv/bin/python projects/maps/archive_pipeline/src/run_openmrg.py
+.venv/bin/python projects/maps/archive_pipeline/src/run_pipeline.py --dataset openmrg
 ```
 
 ## Non-goals

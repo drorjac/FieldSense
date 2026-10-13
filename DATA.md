@@ -7,10 +7,8 @@ Every input file is looked up in two places, in this order
 1. **`data/interim/`** — a local override, git-ignored and empty by default. Put a
    file here under the same relative path (e.g. `data/interim/openmrg/cml/openmrg_cml_full.nc`)
    to use it instead of the shared copy.
-2. **`~/data/cml/`** — the shared data store on this machine: one copy of each
-   dataset, used by several projects and documented in the
-   `data` index project (`~/PycharmProjects/data`). Set `CML_DATA_ROOT` to
-   point somewhere else.
+2. **`~/data/cml/`** — a shared data store: one copy of each dataset, which other
+   projects on the same machine can read too. Set `CML_DATA_ROOT` to point somewhere else.
 
 Downloads (Zenodo, 4TU, KNMI, MRMS, NEXRAD, IEM) are inputs too, so they are written into
 `~/data/cml`. What FieldSense *produces* — `processed/`, `_cml_rnn/`,
