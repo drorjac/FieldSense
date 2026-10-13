@@ -54,7 +54,7 @@ import xarray as xr
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
-# downloads, in ~/data/cml (or data/interim): see core/data_paths.py
+# downloads, in ~/data/cml (or data/local): see core/data_paths.py
 from core import data_paths as dp  # noqa: E402
 CACHE = dp.data_path(dp.NEXRAD_CACHE)
 ASOS_CACHE = dp.data_path(dp.IEM_CACHE)

@@ -25,7 +25,7 @@ Sources: OpenMRG [doi:10.5281/zenodo.7107689](https://doi.org/10.5281/zenodo.710
 [doi:10.5281/zenodo.17508286](https://doi.org/10.5281/zenodo.17508286) (Jacoby et al., 2026);
 MRMS from [NOAA's open-data archive](https://registry.opendata.aws/noaa-mrms-pds/) and ASOS from
 the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/). File locations:
-[`DATA.md`](../../../DATA.md).
+[`docs/data.md`](../../../docs/data.md).
 
 > **OpenMesh version.** The NYC numbers here were computed on OpenMesh v1 (the ESSD record,
 > 103 sublinks, Oct 2023 - Jun 2024). The code now reads v2 (OpenMesh 2.0.0,
@@ -197,7 +197,7 @@ python projects/maps/multisensor/src/run.py merge --network openmrg --refresh   
 
 The full records must be downloaded first (`python -m core.opensense.fetch --dataset openmrg`,
 `openrainer`, `openmesh`, `openmesh_pws`; OpenMRG's PWS come from `openmrg2_pws`). Radar is
-cached per month under `dataset/open_datasets/<network>/processed/networks/`.
+cached per month under `data/outputs/<network>/processed/networks/`.
 
 | notebook | |
 |---|---|
@@ -221,7 +221,7 @@ multisensor_maps/
     └── merging/       # the merging study: report.md, rankings, figures
 ```
 
-Intermediate files (not tracked) are under `dataset/open_datasets/_multisensor_maps/`: the
+Intermediate files (not tracked) are under `data/outputs/_multisensor_maps/`: the
 merging study caches every storm's inputs and station-hour scores in `merging/`, so after the
 first run (about an hour) `run.py merge` rebuilds the report in a few minutes;
 `--refresh` rescores. What each results file holds: [`results/README.md`](results/README.md).

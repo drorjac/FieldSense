@@ -9,7 +9,7 @@ out by hand first, then run with the library that implements it, on real data, w
 labelled figures and a list of references and links at the end.
 
 Tutorials 1-9 run on the small OpenSense example subsets, which download on first use (about
-60 MB, into `~/data/cml/`; see [DATA.md](../DATA.md)). They are committed with their
+60 MB, into `~/data/cml/`; see [docs/data.md](../docs/data.md)). They are committed with their
 outputs, so they can be read on GitHub without running anything.
 
 | # | notebook | you will learn | data | runtime |
@@ -30,7 +30,7 @@ Runtimes are for a laptop CPU, after the data have downloaded.
 
 ## Running them
 
-From the repository root, with the root install (see [GETTING_STARTED.md](../GETTING_STARTED.md)):
+From the repository root, with the root install (see [docs/getting_started.md](../docs/getting_started.md)):
 
 ```bash
 pip install -e ".[opensense,notebooks]"
@@ -56,7 +56,7 @@ report what holds up.
 
 | tutorial | project |
 |---|---|
-| 1 | [`data/openmesh_nyc`](../projects/data/openmesh_nyc/), [`examples/`](../examples/) |
+| 1 | [`data/openmesh_nyc`](../projects/data_collection/openmesh_nyc/), [`examples/`](../examples/) |
 | 2 | [`retrieval/openmrg`](../projects/retrieval/openmrg/), [`maps/archive_pipeline`](../projects/maps/archive_pipeline/) |
 | 3 | [`retrieval/rnn_three_networks`](../projects/retrieval/rnn_three_networks/), [`physics_ml/discovery`](../projects/physics_ml/discovery/) |
 | 4 | [`maps/nyc`](../projects/maps/nyc/), [`maps/multisensor`](../projects/maps/multisensor/) |

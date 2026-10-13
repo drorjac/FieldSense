@@ -68,7 +68,7 @@ class NowcastConfig:
     sindy_modes: int = 8
 
     faithful: bool = True
-    cache_dir: Path = REPO_ROOT / "dataset/open_datasets/OpenMRG_Sweden/processed/nowcast"
+    cache_dir: Path = REPO_ROOT / "data/outputs/OpenMRG_Sweden/processed/nowcast"
     radar_nc: Path = dp.data_path(dp.OPENMRG_RADAR)   # ~/data/cml: see core/data_paths.py
     seed: int = 42
 

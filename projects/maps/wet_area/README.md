@@ -46,7 +46,7 @@ python projects/maps/wet_area/src/run.py report      # -> results/report.md, sum
 ```
 
 The real-data step reads the per-event inputs `maps/multisensor` caches under
-`dataset/open_datasets/_multisensor_maps/merging/inputs/` (`run.py merge` there builds them).
+`data/outputs/_multisensor_maps/merging/inputs/` (`run.py merge` there builds them).
 
 | notebook | what |
 |---|---|

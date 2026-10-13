@@ -1,11 +1,13 @@
 # Data this project reads
 
-FieldSense keeps **no input data in git and none in the repository folder**.
+FieldSense keeps **no data in git**. Everything local lives in one git-ignored folder,
+[`data/`](../data/README.md): `data/local/` (an input override) and `data/outputs/` (what
+the code produces).
 Every input file is looked up in two places, in this order
-([`core/data_paths.py`](core/data_paths.py), the only file that writes a path down):
+([`core/data_paths.py`](../core/data_paths.py), the only file that writes a path down):
 
-1. **`data/interim/`** — a local override, git-ignored and empty by default. Put a
-   file here under the same relative path (e.g. `data/interim/openmrg/cml/openmrg_cml_full.nc`)
+1. **`data/local/`** — a local override, git-ignored and empty by default. Put a
+   file here under the same relative path (e.g. `data/local/openmrg/cml/openmrg_cml_full.nc`)
    to use it instead of the shared copy.
 2. **`~/data/cml/`** — a shared data store: one copy of each dataset, which other
    projects on the same machine can read too. Set `CML_DATA_ROOT` to point somewhere else.
@@ -13,15 +15,15 @@ Every input file is looked up in two places, in this order
 Downloads (Zenodo, 4TU, KNMI, MRMS, NEXRAD, IEM) are inputs too, so they are written into
 `~/data/cml`. What FieldSense *produces* — `processed/`, `_cml_rnn/`,
 `_multisensor_maps/`, `_radar_adjustment/`, `_os_nowcasting/`, `_netherlands/`, nowcast caches, the PyNNcml symlink view — stays under
-`dataset/open_datasets/` (git-ignored).
+`data/outputs/` (git-ignored).
 
 On a new machine: clone, then either copy the files below into `~/data/cml/`
-(same layout) or into `data/interim/`, or let the fetchers download them
+(same layout) or into `data/local/`, or let the fetchers download them
 (`python -m core.opensense.fetch --dataset <name>`).
 
 ## Files, by dataset
 
-Paths are relative to `~/data/cml/` (or `data/interim/`).
+Paths are relative to `~/data/cml/` (or `data/local/`).
 
 ### OpenMRG — Gothenburg, Sweden, Jun–Aug 2015
 Commercial microwave links (CML), weather radar and rain gauges, published by SMHI.

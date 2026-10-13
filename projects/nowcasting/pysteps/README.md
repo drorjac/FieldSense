@@ -20,7 +20,7 @@ radar) be nowcast with pysteps, and how does that nowcast compare with nowcastin
 Data: OpenRainER [doi:10.5281/zenodo.22829808](https://doi.org/10.5281/zenodo.22829808)
 (radar, links and gauges; 15-min accumulations stamped at the interval end); OpenMRG
 [doi:10.5281/zenodo.7107689](https://doi.org/10.5281/zenodo.7107689) (Andersson et al., 2022)
-and the OpenMRG2 Netatmo PWS preview. File locations: [`DATA.md`](../../../DATA.md). Nowcasting
+and the OpenMRG2 Netatmo PWS preview. File locations: [`docs/data.md`](../../../docs/data.md). Nowcasting
 uses [pysteps](https://pysteps.readthedocs.io) 1.21 (Pulkkinen et al., 2019).
 
 ## In short
@@ -197,9 +197,9 @@ python projects/nowcasting/pysteps/src/run.py report                       # -> 
 python -m pytest projects/nowcasting/pysteps/tests                         # synthetic checks, ~10 s
 ```
 
-Inputs come through `core.data_paths` (`~/data/cml`, or `data/interim`); the OpenRainER radar
+Inputs come through `core.data_paths` (`~/data/cml`, or `data/local`); the OpenRainER radar
 months are unpacked from `RADrain.tar` on first use. Per-event radar fields and the study state
-are cached under `dataset/open_datasets/_os_nowcasting/`.
+are cached under `data/outputs/_os_nowcasting/`.
 
 ## Layout
 

@@ -45,7 +45,7 @@ in the same structures would run unchanged.
 | [`03_minimal_unet`](notebooks/03_minimal_unet.ipynb) | a tiny U-Net on the four channels, 25 epochs on a CPU, scored with the same table; labelled as an interface example, not a result; then the "your method goes here" cell with pointers for a GNN and a diffusion prior | 2.5 min |
 | [`04_simulated_truth`](notebooks/04_simulated_truth.ipynb) | the same pipeline on 12 simulated storms where the true field is known: the baselines and the radar against the truth, and whether scoring against the radar ranks the methods as the truth does | 4 min |
 
-The dataset is cached under `dataset/open_datasets/_learned_2d/` (not tracked); notebooks 02-04
+The dataset is cached under `data/outputs/_learned_2d/` (not tracked); notebooks 02-04
 read it. Run the notebooks from the repository root's environment (`pip install -e .[opensense]`,
 plus `torch` for 03).
 

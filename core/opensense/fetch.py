@@ -6,7 +6,7 @@ publish.
 Downloads are resumable (HTTP Range), verified against the checksum Zenodo
 publishes, and idempotent - an already-complete, verified file is skipped. Raw
 archives land in the shared data store, ``~/data/cml/<dataset>/...`` (each
-source's ``raw_dir``; see ``core/data_paths.py`` and ``DATA.md``), never in git.
+source's ``raw_dir``; see ``core/data_paths.py`` and ``docs/data.md``), never in git.
 
     python -m core.opensense.fetch --dataset openmrg
     python -m core.opensense.fetch --dataset openrainer --files CML.tar AWS.tar RADrain.tar
@@ -41,7 +41,7 @@ class Source:
 
     name: str
     record_id: str          # the concept/latest record id
-    folder: str             # outputs folder under dataset/open_datasets/
+    folder: str             # outputs folder under data/outputs/
     raw_dir: str            # where downloads land, relative to ~/data/cml
     license: str
     doi: str

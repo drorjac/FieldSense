@@ -55,7 +55,7 @@ python -m pytest projects/spatial_interpolation/tests
 ```
 
 `nowcasting.ipynb` reads OpenMRG from the shared store `~/data/cml/openmrg/`
-(see `DATA.md`; `python -m core.opensense.fetch --dataset openmrg` downloads it). `advanced_models_colab_v2.ipynb`,
+(see `docs/data.md`; `python -m core.opensense.fetch --dataset openmrg` downloads it). `advanced_models_colab_v2.ipynb`,
 the source of the paper's numbers, was developed in Google Colab and mounts
 Drive for data; running it locally means repointing those paths.
 

@@ -44,7 +44,7 @@ sys.path.insert(0, str(HERE))
 from core.opensense import conventions as cv  # noqa: E402
 from core.opensense.retrieval import link_metadata, retrieve_dataset  # noqa: E402
 
-PROCESSED = REPO_ROOT / "dataset/open_datasets/OpenMesh_NYC/processed"
+PROCESSED = REPO_ROOT / "data/outputs/OpenMesh_NYC/processed"
 
 # UTM 18N covers New York City.
 CRS = "EPSG:32618"

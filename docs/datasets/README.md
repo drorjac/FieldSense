@@ -1,9 +1,10 @@
 # Datasets
 
 The open datasets FieldSense works with. **No data is stored in git**: this
-folder holds documentation only. Input files live in the shared data store
-`~/data/cml/` (or a local override in `data/interim/`) — see
-[`../DATA.md`](../DATA.md) for every file FieldSense reads and what it is.
+folder holds documentation only: one subfolder per dataset with its README (and, for
+OpenMRG, the publisher's reader scripts; for OpenMesh, two interactive network maps). Input files live in the shared data store
+`~/data/cml/` (or a local override in `data/local/`) — see
+[`docs/data.md`](../data.md) for every file FieldSense reads and what it is.
 
 ## Two ways to get the data
 
@@ -16,10 +17,10 @@ folder holds documentation only. Input files live in the shared data store
 | lands in | `~/data/cml/<dataset>/_sample*/` | `~/data/cml/<dataset>/_download/` (+ extracted files) |
 | list | `python -m core.opensense.example_data --list` | `python -m core.opensense.fetch --list` |
 
-Start with the example subsets; the notebooks in [`examples/`](../examples/) and
-[`tutorials/01_open_data.ipynb`](../tutorials/) read them. The full records are for work that needs more than a few days:
+Start with the example subsets; the notebooks in [`examples/`](../../examples/) and
+[`tutorials/01_open_data.ipynb`](../../tutorials/) read them. The full records are for work that needs more than a few days:
 `projects/maps/archive_pipeline/src/ingest_*.py` turns them into OpenSense
-NetCDF files under `open_datasets/<dataset>/processed/`.
+NetCDF files under `data/outputs/<dataset>/processed/`.
 
 ## The datasets
 
@@ -80,11 +81,11 @@ Cite the original dataset in anything that uses it.
 
 ## Folder layout
 
-Inputs (downloaded) are in `~/data/cml/`, laid out as in [`../DATA.md`](../DATA.md).
+Inputs (downloaded) are in `~/data/cml/`, laid out as in [`docs/data.md`](../data.md).
 This folder holds documentation and what FieldSense generates:
 
 ```
-dataset/open_datasets/
+data/outputs/
 ├── OpenMRG_Sweden/       # README, SMHI's readme, example reader scripts
 │   ├── processed/        #   OpenSense NetCDF made by ingest_openmrg.py  (generated)
 │   └── pynncml_view/     #   symlinks onto ~/data in the Zenodo layout, for PyNNcml (generated)
@@ -115,7 +116,7 @@ documents each case.
 
 ## Adding a dataset
 
-1. Create `open_datasets/<Name_Region>/README.md`: what it is, the official
+1. Create `docs/datasets/<Name_Region>/README.md`: what it is, the official
    source and DOI, the license.
 2. Add a `Source` to `core/opensense/fetch.py` (for a full record) or an
    `ExampleDataset` to `core/opensense/example_data.py` (for a subset).

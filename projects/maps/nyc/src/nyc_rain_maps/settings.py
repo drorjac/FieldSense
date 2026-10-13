@@ -2,10 +2,10 @@
 
 ``events/``    the event catalog (tracked): every detected event and its classification
 ``results/``   generated summaries (tracked): link selection, the study, all events, validation
-``DATA_DIR``   intermediate files (not tracked), under ``dataset/open_datasets/OpenMesh_NYC/``
+``DATA_DIR``   intermediate files (not tracked), under ``data/outputs/OpenMesh_NYC/``
 
-Inputs are read from the shared data store ``~/data/cml`` (or ``data/interim/``), see
-``core/data_paths.py`` and ``DATA.md``: MRMS crops, ASOS/METAR reports and the OpenMesh
+Inputs are read from the shared data store ``~/data/cml`` (or ``data/local/``), see
+``core/data_paths.py`` and ``docs/data.md``: MRMS crops, ASOS/METAR reports and the OpenMesh
 record all live under ``~/data/cml/openmesh/``.
 """
 

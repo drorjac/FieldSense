@@ -47,7 +47,7 @@ from core.opensense import fetch
 
 log = logging.getLogger(__name__)
 
-# inputs, from ~/data/cml (or data/interim): see core/data_paths.py
+# inputs, from ~/data/cml (or data/local): see core/data_paths.py
 RAW = dp.data_path(dp.OPENMESH_ZIPS)            # v1: OpenMesh.zip, PWS_NYC_WU.zip
 EXTRACTED = dp.data_path(dp.OPENMESH_RELEASE)   # their contents
 V2_RAW = dp.data_path(dp.OPENMESH_V2_DOWNLOAD)  # v2: openmesh-2.0.0.zip

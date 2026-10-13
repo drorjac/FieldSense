@@ -73,7 +73,7 @@ def openmrg_data_path() -> str:
         target, link = dp.data_path(rel), OPENMRG_VIEW / name
         if not target.exists():
             raise FileNotFoundError(
-                f"{target} missing - see DATA.md (OpenMRG) for where it comes from")
+                f"{target} missing - see docs/data.md (OpenMRG) for where it comes from")
         if link.is_symlink() and link.resolve() != target.resolve():
             link.unlink()
         if not link.is_symlink():

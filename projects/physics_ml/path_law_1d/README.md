@@ -96,7 +96,7 @@ path_law_1d/
 └── tests/           test_path_law_1d.py
 ```
 
-The notebooks write one generated file, `dataset/open_datasets/path_law_1d/simulated_path_law.csv`.
+The notebooks write one generated file, `data/outputs/path_law_1d/simulated_path_law.csv`.
 
 ## References
 

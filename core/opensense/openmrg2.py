@@ -24,7 +24,7 @@ from core.opensense import example_data
 from core import data_paths as dp
 
 CRS = "EPSG:32632"
-RAW = dp.data_path(dp.OPENMRG2)     # ~/data/cml (or data/interim): see core/data_paths.py
+RAW = dp.data_path(dp.OPENMRG2)     # ~/data/cml (or data/local): see core/data_paths.py
 
 
 def _points(ds: xr.Dataset) -> xr.Dataset:

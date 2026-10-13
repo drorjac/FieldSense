@@ -55,7 +55,7 @@ testpaths = [
     "projects/retrieval/openmrg/tests",
     "projects/nowcasting/multisensor/tests",
     "projects/maps/nyc/tests",
-    "projects/data/openmesh_nyc/tests",
+    "projects/data_collection/openmesh_nyc/tests",
     "projects/maps/archive_pipeline/tests",
     "projects/nowcasting/pysteps/tests",
     "projects/physics_ml/discovery/tests",

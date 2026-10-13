@@ -21,7 +21,7 @@ opportunistically for high-resolution urban weather monitoring.
 
 > **Versions.** OpenMesh 2.0.0 ([doi:10.5281/zenodo.23283445](https://doi.org/10.5281/zenodo.23283445),
 > 359 CMLs / 732 sublinks, Oct 2023 - May 2026) is what FieldSense reads by default; the ESSD
-> record below is v1 (`OPENMESH_DATASET=v1`). See `DATA.md`.
+> record below is v1 (`OPENMESH_DATASET=v1`). See `docs/data.md`.
 
 ## Structure
 
@@ -59,13 +59,13 @@ record under 1 mm in 20 days against ~70 mm at the rest. Seven of those are
 and pypwsqc's faulty-zero filter flags 88% of its record.
 
 The published data itself is in the shared store `~/data/cml/openmesh/`,
-alongside the other open datasets — see *Data* below and `DATA.md`.
+alongside the other open datasets — see *Data* below and `docs/data.md`.
 
 ## Data
 
 Network maps and the dataset description live in
-`dataset/open_datasets/OpenMesh_NYC/`. The measurement files are not in git: they are
-read from `~/data/cml/openmesh/release_v1/` (see `DATA.md`), and
+`data/outputs/OpenMesh_NYC/`. The measurement files are not in git: they are
+read from `~/data/cml/openmesh/release_v1/` (see `docs/data.md`), and
 `python -m core.opensense.fetch --dataset openmesh` fetches them there from Zenodo.
 
 The notebooks locate `src/` by walking up from their own directory, so they

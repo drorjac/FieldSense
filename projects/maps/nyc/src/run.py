@@ -10,7 +10,7 @@ Command line for the nyc_rain_maps project. Run from the repository root or anyw
     python projects/maps/nyc/src/run.py events       # rebuild the event catalog (hours of MRMS downloads)
 
 ``event`` and ``compare`` write NetCDF, CSV and figures under
-``dataset/open_datasets/OpenMesh_NYC/nyc_rain_maps/outputs/`` unless ``-o`` is given.
+``data/outputs/OpenMesh_NYC/nyc_rain_maps/outputs/`` unless ``-o`` is given.
 """
 
 from __future__ import annotations

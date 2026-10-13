@@ -51,7 +51,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 BASE_URL = "https://github.com/OpenSenseAction/opensense_example_data"
 VERSION = "main"
 
-# The subsets live in ~/data/cml (or data/interim), one folder per dataset:
+# The subsets live in ~/data/cml (or data/local), one folder per dataset:
 # see core/data_paths.py SAMPLES. Derived files (CNN masks) go to OUTPUTS.
 from core import data_paths as dp  # noqa: E402
 CACHE = dp.OUTPUTS / "_example_subsets"      # derived files only (e.g. _masks/)

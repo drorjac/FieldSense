@@ -71,7 +71,7 @@ Only two open datasets have links, radar and PWS at the same place and time:
 | New York City, Nov 2023 - Jun 2024, 48 rain events (OpenMesh) | NYC Mesh links, RSL ([doi:10.5281/zenodo.15287692](https://doi.org/10.5281/zenodo.15287692); Jacoby et al. 2026, [doi:10.5194/essd-18-5817-2026](https://doi.org/10.5194/essd-18-5817-2026)) | 37 Weather Underground PWS ([doi:10.5281/zenodo.17508286](https://doi.org/10.5281/zenodo.17508286)) | NOAA MRMS `PrecipRate`, 2 min, over a 240 x 240 km box ([NSSL MRMS](https://www.nssl.noaa.gov/projects/mrms/)) | ASOS 1-min at EWR, JFK, LGA ([IEM](https://mesonet.agron.iastate.edu/request/download.phtml)) |
 
 OpenRainER has no PWS; the Dutch link data (2011-2015) and the Amsterdam PWS (2016-2018) do
-not overlap. Files are read through `core.data_paths` (see [DATA.md](../../../DATA.md)). New
+not overlap. Files are read through `core.data_paths` (see [docs/data.md](../../../docs/data.md)). New
 York's radar is fetched by `python -m core.radar.mrms_nyc_wide` into the shared MRMS cache:
 `PrecipRate` at 2 min for every rain event of
 `projects/maps/nyc/events/all_detected_events.csv` in the OpenMesh period (padded 3 h
@@ -138,7 +138,7 @@ python projects/nowcasting/multisensor/src/run.py report                       #
 ```
 
 The same with `--network openmesh`. Everything is cached under
-`dataset/open_datasets/_multisensor_nowcasting/` (git-ignored); `--refresh` recomputes.
+`data/outputs/_multisensor_nowcasting/` (git-ignored); `--refresh` recomputes.
 
 Runtimes on an 8-core laptop (Apple M2, CPU only): New York radar prefetch 1.9 h; cubes 1 min
 (Gothenburg) and 14 min (New York); physics 8 min (Gothenburg, 7 workers) and 60 min (New York,

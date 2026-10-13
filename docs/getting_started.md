@@ -23,10 +23,10 @@ openmesh_nyc   cml_rnn, physics_ml           nyc_rain_maps     opensense_pipelin
 Two further projects ask *why* results look the way they do:
 `rainfall_field_sim` (on simulated rain: is the error from the sensors or
 from where the links are?) and `physics_ml` (can machine learning recover, or
-beat, the physics?). The root [README](README.md) lists every project with
+beat, the physics?). The root [README](../README.md) lists every project with
 its starting notebook.
 
-To learn the methods themselves, work through [`tutorials/`](tutorials/) in
+To learn the methods themselves, work through [`tutorials/`](../tutorials/) in
 order: the open datasets, link signal to rain, training a retrieval network,
 weather radar, 2D rain maps, radar adjustment, nowcasting with pysteps, a
 learned nowcaster, and nowcasting with links, radar and weather stations together. Each runs in a few minutes on the example data.
@@ -54,7 +54,7 @@ git switch main && git merge upstream/main && git push origin main
 git switch -c <your-name>/<topic>
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md) covers the rest: syncing, commit style,
+[CONTRIBUTING.md](../CONTRIBUTING.md) covers the rest: syncing, commit style,
 and opening a pull request.
 
 ## 2. Install
@@ -151,13 +151,13 @@ learning and for most experiments.
 
 - Source: [OpenSenseAction/opensense_example_data](https://github.com/OpenSenseAction/opensense_example_data),
   published by the [OpenSense](https://opensenseaction.eu/) community.
-- Fetched by `core/opensense/example_data.py` into `~/data/cml/<dataset>/_sample*/` (see [`DATA.md`](DATA.md)).
+- Fetched by `core/opensense/example_data.py` into `~/data/cml/<dataset>/_sample*/` (see [`docs/data.md`](data.md)).
 - `python -m core.opensense.example_data --list` shows them all.
 
 **Full records** - months to years, hundreds of MB to several GB. Use them
 when a few days is not enough.
 
-- Fetched by `core/opensense/fetch.py` into `~/data/cml/<dataset>/_download/` (see [`DATA.md`](DATA.md)).
+- Fetched by `core/opensense/fetch.py` into `~/data/cml/<dataset>/_download/` (see [`docs/data.md`](data.md)).
 - `python -m core.opensense.fetch --list` shows every file and its size.
 - For example, all of OpenMRG (a 318 MB zip): `python -m core.opensense.fetch --dataset openmrg`
 
@@ -168,11 +168,11 @@ when a few days is not enough.
 | OpenMesh (links) | Jacoby et al. (2026), [ESSD 18, 5817-5836](https://doi.org/10.5194/essd-18-5817-2026); data v2 (default) [Zenodo 10.5281/zenodo.23283445](https://doi.org/10.5281/zenodo.23283445), v1 [Zenodo 10.5281/zenodo.15287692](https://doi.org/10.5281/zenodo.15287692); code [drorjac/OpenMesh](https://github.com/drorjac/OpenMesh) | CC BY 4.0 |
 | OpenMesh (PWS) | [Zenodo 10.5281/zenodo.17508286](https://doi.org/10.5281/zenodo.17508286) | CC BY-NC 4.0 (non-commercial) |
 | Amsterdam PWS | de Vos et al. (2019), [GRL, doi:10.1029/2019GL083731](https://doi.org/10.1029/2019GL083731); data at [4TU](https://data.4tu.nl/articles/dataset/Rainfall_observations_datasets_from_Personal_Weather_Stations/12703250) | CC BY 4.0 |
-| CML Netherlands | Overeem et al., [4TU 10.4121/be252844-b672-471e-8d69-27269a862ec1.v1](https://doi.org/10.4121/be252844-b672-471e-8d69-27269a862ec1.v1) - described in `dataset/`, no loader yet | see source |
+| CML Netherlands | Overeem et al., [4TU 10.4121/be252844-b672-471e-8d69-27269a862ec1.v1](https://doi.org/10.4121/be252844-b672-471e-8d69-27269a862ec1.v1) - described in `docs/datasets/`, no loader yet | see source |
 
 **Cite the original dataset** in any report or paper that uses it.
 
-Every paper, dataset and package, with links: [docs/references.md](docs/references.md).
+Every paper, dataset and package, with links: [docs/references.md](references.md).
 
 The OpenSense software these notebooks use:
 [`poligrain`](https://github.com/OpenSenseAction/poligrain) (plotting and
@@ -189,8 +189,8 @@ matching sensors), [`pypwsqc`](https://github.com/OpenSenseAction/pypwsqc)
    twice: raw and gauge-adjusted. Why is the adjusted one so much closer?
 3. In `examples/03_openmesh.ipynb`, find the snow days in January 2024. Which
    sensors see them, and which do not?
-4. Work through [`tutorials/`](tutorials/), then choose a project from the
-   [README](README.md) and run its starting notebook.
+4. Work through [`tutorials/`](../tutorials/), then choose a project from the
+   [README](../README.md) and run its starting notebook.
 
 ## Working rules
 

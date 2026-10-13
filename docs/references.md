@@ -22,8 +22,8 @@ Data format: Fencl et al. (2023), *Data formats and standards for opportunistic 
 sensors*, Open Research Europe 3:169,
 [doi:10.12688/openreseurope.16068.1](https://doi.org/10.12688/openreseurope.16068.1); code and
 examples in [OpenSenseAction/OS_data_format_conventions](https://github.com/OpenSenseAction/OS_data_format_conventions).
-Where each file lives on disk: [`DATA.md`](../DATA.md); sources and licences:
-[`dataset/README.md`](../dataset/README.md).
+Where each file lives on disk: [`docs/data.md`](data.md); sources and licences:
+[`docs/datasets/README.md`](datasets/README.md).
 
 ## Software
 

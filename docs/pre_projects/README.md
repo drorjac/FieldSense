@@ -16,7 +16,7 @@ For every proposal, FieldSense provides five things:
 
 | # | Base | Where it lives |
 |---|---|---|
-| 1 | **Data**: every dataset the proposal names loads with one call, documented in `DATA.md` | `core/data_paths.py`, `core/opensense/` |
+| 1 | **Data**: every dataset the proposal names loads with one call, documented in `docs/data.md` | `core/data_paths.py`, `core/opensense/` |
 | 2 | **The chain up to the project's input**: processing, retrieval, maps, whatever the project consumes, tested | `core/` |
 | 3 | **A baseline with scores**: the standard method the project must beat, scored the way the proposal will be judged | `core/` + the starter notebook |
 | 4 | **Known truth**: a simulated version of the problem, so the method can be checked before real data | `core/simulation/` |

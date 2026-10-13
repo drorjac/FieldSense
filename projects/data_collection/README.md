@@ -1,8 +1,8 @@
-# data: the datasets
+# data_collection: the datasets FieldSense builds
 
 Stage 1 of the chain. Datasets FieldSense builds or curates itself, with the pipelines
 that collect them. The open datasets it only reads (OpenMRG, OpenRainER, OpenMRG2 PWS,
-the OpenSense example subsets) are described in [`DATA.md`](../../DATA.md) and
+the OpenSense example subsets) are described in [`docs/data.md`](../../docs/data.md) and
 [`examples/`](../../examples/).
 
 | subproject | what it is | start here |

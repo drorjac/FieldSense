@@ -6,7 +6,7 @@ Run through RAINLINK, the retrieval written for it, how close do path rain and l
 come to KNMI's automatic gauges, hour by hour and day by day?
 
 **Data.** Summer (June-August) 2012, from the 9.5 GB 4TU archive
-([`dataset/open_datasets/CML_Netherlands`](../../../dataset/open_datasets/CML_Netherlands/)).
+([`data/outputs/CML_Netherlands`](../../../docs/datasets/CML_Netherlands/)).
 2012 has data on every summer day and ~4000 reporting sub-links per 15 minutes; 2011 is
 as complete, while from 2013 on the network shrinks as fibre replaces links
 (`results/availability_monthly.csv`). In the study period: 2793 paths, 4878 sub-links,
@@ -77,9 +77,9 @@ python projects/maps/netherlands/src/run.py figures        # network and wettest
 python projects/maps/netherlands/src/run.py report         # -> results/report.md
 ```
 
-`all` runs every step. Caches go to `dataset/open_datasets/_netherlands/` (rain per
+`all` runs every step. Caches go to `data/outputs/_netherlands/` (rain per
 sub-link, hourly series, maps at the gauges); the monthly CML files and the KNMI responses
-to `~/data/cml/netherlands/` (see `DATA.md`). Settings (period, grid, IDW, distances) are in
+to `~/data/cml/netherlands/` (see `docs/data.md`). Settings (period, grid, IDW, distances) are in
 `src/netherlands/settings.py`.
 
 | notebook | what |

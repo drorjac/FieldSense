@@ -34,12 +34,12 @@ from core.opensense.retrieval import (RetrievalConfig, combine_sublinks,  # noqa
 
 from core import data_paths as dp  # noqa: E402
 
-# inputs, from ~/data/cml (or data/interim): see core/data_paths.py
+# inputs, from ~/data/cml (or data/local): see core/data_paths.py
 CML_NC = dp.data_path(dp.OPENMRG_CML)
 CML_META = dp.data_path(dp.OPENMRG_CML_META)
 RADAR_NC = dp.data_path(dp.OPENMRG_RADAR)
 GAUGES = dp.data_path(dp.OPENMRG_GAUGES)
-PROCESSED = REPO_ROOT / "dataset/open_datasets/OpenMRG_Sweden/processed"
+PROCESSED = REPO_ROOT / "data/outputs/OpenMRG_Sweden/processed"
 
 # UTM 32N covers Gothenburg; mergeplg needs a projected CRS in metres.
 CRS = "EPSG:32632"

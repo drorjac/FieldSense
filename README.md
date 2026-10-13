@@ -13,10 +13,10 @@ and tests where machine learning helps and where physics is enough.
 
 | if you want to | read |
 |---|---|
-| set up your copy and open a first dataset | [GETTING_STARTED.md](GETTING_STARTED.md) |
+| set up your copy and open a first dataset | [docs/getting_started.md](docs/getting_started.md) |
 | learn the methods, step by step, on real data | [`tutorials/`](tutorials/): eleven executed notebooks, from the open datasets to multi-sensor nowcasting and corrected link maps |
 | see what is in each open dataset | [`examples/`](examples/) |
-| know which files are read, and where they live | [DATA.md](DATA.md), [`dataset/README.md`](dataset/README.md) |
+| know which files are read, and where they live | [docs/data.md](docs/data.md), [`docs/datasets/README.md`](docs/datasets/README.md) |
 | find a paper, dataset or package | [docs/references.md](docs/references.md) |
 
 ## The chain
@@ -33,7 +33,7 @@ question, its subprojects and their headline numbers.
 
 | stage | subproject | question | start here |
 |---|---|---|---|
-| [`data`](projects/data/) | [`openmesh_nyc`](projects/data/openmesh_nyc/) | the OpenMesh NYC dataset: links, PWS, ASOS, radar; collection pipelines and data paper | `notebooks/openmesh_data.ipynb` |
+| [`data_collection`](projects/data_collection/) | [`openmesh_nyc`](projects/data_collection/openmesh_nyc/) | the OpenMesh NYC dataset: links, PWS, ASOS, radar; collection pipelines and data paper | `notebooks/openmesh_data.ipynb` |
 | [`retrieval`](projects/retrieval/) | [`openmrg`](projects/retrieval/openmrg/) | signal loss to rain rate with PyNNcml on OpenMRG: model-driven chain vs a two-step RNN; five map methods | `notebooks/model_driven_retrieval.ipynb` |
 | | [`rnn_three_networks`](projects/retrieval/rnn_three_networks/) | PyNNcml's two-step RNN trained on three networks against radar and gauges, head to head with the power law | `notebooks/02_rnn_vs_power_law.ipynb` |
 | [`maps`](projects/maps/) | [`multisensor`](projects/maps/multisensor/) | links, gauges and radar on one grid on three networks: retrieval (power law, RNN) x interpolation (IDW, line IDW, GMZ), and the three merged every way | `notebooks/01_three_networks.ipynb` |
@@ -147,18 +147,14 @@ data = example_data.load("openmrg", "8d")    # {"cml": ..., "radar": ..., "gauge
 ```
 
 The projects read the full published records, downloaded once into `~/data/cml/`
-(`python -m core.opensense.fetch --dataset <name>`). [DATA.md](DATA.md) lists every file
-and what reads it; [`dataset/README.md`](dataset/README.md) gives each dataset's source,
+(`python -m core.opensense.fetch --dataset <name>`). [docs/data.md](docs/data.md) lists every file
+and what reads it; [`docs/datasets/README.md`](docs/datasets/README.md) gives each dataset's source,
 licence and citation.
 
 ## Layout
 
 ```
 FieldSense/
-├── GETTING_STARTED.md    # start here
-├── tutorials/            # eleven executed notebooks: data, retrieval, training, radar, maps, merging, nowcasting, simulation, dry maps
-├── examples/             # one notebook per OpenSense example dataset
-├── projects/             # the projects above, by stage: projects/<stage>/<subproject>/ with src/, notebooks/, results/, README
 ├── core/                 # code more than one project imports (see core/README.md)
 │   ├── opensense/            # data: fetch, example subsets, three networks on one grid, retrieval, PWS QC, the Dutch network
 │   ├── cml/                  # link retrieval: power law (four variants), PyNNcml RNN
@@ -168,11 +164,18 @@ FieldSense/
 │   ├── scientific_packages/  # PyNNcml compatibility and RNN training; PySINDy/PySR notes
 │   ├── asos.py, geo.py       # NWS airport gauges; lat/lon domains and grids
 │   ├── itu_p838.py           # ITU-R P.838-3 rain attenuation
-│   └── viz_style.py          # shared palette and matplotlib defaults
-├── docs/references.md    # every dataset, package and paper, with links
-├── dataset/              # dataset documentation; data is downloaded, never committed
-├── DATA.md               # every input file FieldSense reads, and where it lives
+│   ├── viz_style.py          # shared palette and matplotlib defaults
+│   └── data_paths.py         # the one place an input or output path is written down
+├── projects/             # the projects above, by stage: projects/<stage>/<subproject>/ with src/, notebooks/, results/, README
+├── tutorials/            # eleven executed notebooks: data, retrieval, training, radar, maps, merging, nowcasting, simulation, dry maps
+├── examples/             # one notebook per OpenSense example dataset
 ├── tests/                # pytest for core/ (synthetic data, no downloads)
+├── docs/
+│   ├── getting_started.md    # start here
+│   ├── data.md               # every input file FieldSense reads, and where it lives
+│   ├── datasets/             # one README per dataset: source, licence, citation
+│   └── references.md         # every dataset, package and paper, with links
+├── data/                 # local only, git-ignored: local/ (input override), outputs/ (everything the code produces)
 └── pyproject.toml        # installs core/ as a package
 ```
 

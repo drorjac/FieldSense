@@ -172,7 +172,7 @@ from the curated events and would otherwise overwrite them.
 | download | 318 MB zip (4.6 GB unpacked) | 1.44 GB of 4.6 GB |
 
 Time labels: OpenRainER's 15-minute radar and gauge accumulations are stamped at the
-interval end; every convention and file location is in [`DATA.md`](../../../DATA.md).
+interval end; every convention and file location is in [`docs/data.md`](../../../docs/data.md).
 
 The two have **opposite sensor balances** — OpenMRG is link-rich and
 gauge-poor, OpenRainER the reverse — which is exactly why running both is

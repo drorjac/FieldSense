@@ -40,9 +40,9 @@ from core.opensense.retrieval import (RetrievalConfig, combine_sublinks,  # noqa
 
 from core import data_paths as dp  # noqa: E402
 
-# inputs, from ~/data/cml (or data/interim): see core/data_paths.py
+# inputs, from ~/data/cml (or data/local): see core/data_paths.py
 RAW = dp.data_path(dp.OPENRAINER_DOWNLOAD)      # CML.tar, AWS.tar, RADrain.tar
-PROCESSED = REPO_ROOT / "dataset/open_datasets/OpenRainER_Italy/processed"
+PROCESSED = REPO_ROOT / "data/outputs/OpenRainER_Italy/processed"
 
 # UTM 32N covers Emilia-Romagna.
 CRS = "EPSG:32632"

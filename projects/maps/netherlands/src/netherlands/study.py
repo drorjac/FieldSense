@@ -1,6 +1,6 @@
 """RAINLINK over the Dutch network for summer 2012, scored at the KNMI automatic gauges.
 
-Steps (each cached under ``dataset/open_datasets/_netherlands/``):
+Steps (each cached under ``data/outputs/_netherlands/``):
 
 1. ``retrieve``: monthly OpenSense files -> usable sub-links -> RAINLINK's chain
    (``core.opensense.netherlands.rainlink_retrieval``) -> 15-min rain per sub-link.

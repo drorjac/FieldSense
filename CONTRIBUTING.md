@@ -73,7 +73,8 @@ then a body if the reason is not obvious.
 | `projects/<your-project>/` | yours: add and change anything |
 | `core/` | shared by several projects: change through a pull request that keeps every caller working, with tests in `tests/` |
 | other projects' folders | do not edit; open an issue or ask the owner |
-| `dataset/`, `DATA.md` | documentation of the published data; data files are never committed |
+| `data/` | local only: input override and generated outputs, git-ignored |
+| `docs/data.md`, `docs/datasets/` | documentation of the published data; data files are never committed |
 
 `core/` is for code that more than one project imports. A helper only your project uses
 belongs in `projects/<your-project>/src/`. If you need a module from another project, it is
@@ -99,8 +100,8 @@ projects/<your-project>/
 ```
 
 A project is a topic and is self-contained: its code, notebooks, results and manuscript live
-together. Input data is read through `core.data_paths` (see [DATA.md](DATA.md)) and never
-copied into the repository; large intermediate files go under `dataset/open_datasets/`,
+together. Input data is read through `core.data_paths` (see [docs/data.md](docs/data.md)) and never
+copied into the repository; large intermediate files go under `data/outputs/`,
 which is git-ignored.
 
 Two habits keep results trustworthy:

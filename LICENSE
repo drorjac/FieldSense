@@ -23,5 +23,5 @@ SOFTWARE.
 ---
 
 NOTE: This license covers the code in this repository. The datasets under
-`dataset/open_datasets/` retain their original licenses — see
-`dataset/README.md` and each dataset's own README for details.
+`data/outputs/` retain their original licenses — see
+`docs/datasets/README.md` and each dataset's own README for details.

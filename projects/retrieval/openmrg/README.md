@@ -15,7 +15,7 @@ at 1 min and the SMHI gauge at 15 min. Andersson et al. (2022),
 [doi:10.5281/zenodo.7107689](https://doi.org/10.5281/zenodo.7107689), CC BY-SA 4.0.
 
 The notebooks read OpenMRG from the shared data store `~/data/cml/openmrg/` (see
-[`DATA.md`](../../../DATA.md)). PyNNcml's own loader would download 318 MB into `./data/` next to
+[`docs/data.md`](../../../docs/data.md)). PyNNcml's own loader would download 318 MB into `./data/` next to
 each notebook and re-extract the 4.6 GB archive on every call;
 `pynncml_compat.openmrg_data_path()` points it at the shared copy instead.
 

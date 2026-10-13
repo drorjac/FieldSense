@@ -15,7 +15,7 @@ method, the variogram, and New York City.
 
 Data: OpenMRG [doi:10.5281/zenodo.7107689](https://doi.org/10.5281/zenodo.7107689)
 (Andersson et al., 2022) and OpenRainER [doi:10.5281/zenodo.22829808](https://doi.org/10.5281/zenodo.22829808),
-read from the shared store (see [`DATA.md`](../../../DATA.md)); for the extensions, the OpenMRG2
+read from the shared store (see [`docs/data.md`](../../../docs/data.md)); for the extensions, the OpenMRG2
 Netatmo PWS preview and New York's OpenMesh links, WU PWS, MRMS and ASOS. Every series is
 hour-ending (UTC), built as the OpenSense notebooks build it.
 
@@ -318,7 +318,7 @@ python3.11 -m venv .venv-mergeplg-main
 .venv-mergeplg-main/bin/pip install -r /tmp/freeze.txt && .venv-mergeplg-main/bin/pip install --no-deps -e .
 .venv-mergeplg-main/bin/pip install --no-deps "mergeplg @ git+https://github.com/OpenSenseAction/mergeplg.git@dd380b1ed9b5b6bd38fdb3dfdfcca1659ceb8128"
 # the commit the OpenSense repository records, beside it (used by the "pinned" runs)
-.venv-mergeplg-main/bin/pip install --no-deps --target dataset/open_datasets/_radar_adjustment/mergeplg_9894b9c \
+.venv-mergeplg-main/bin/pip install --no-deps --target data/outputs/_radar_adjustment/mergeplg_9894b9c \
     "mergeplg @ git+https://github.com/OpenSenseAction/mergeplg.git@9894b9c028280ba12da79d3a2a2bcb1956e44e8e"
 
 .venv-mergeplg-main/bin/python projects/maps/radar_adjustment/src/run.py adjust --workers 6
@@ -327,7 +327,7 @@ python3.11 -m venv .venv-mergeplg-main
 ```
 
 Every task (version, network, checks, product, month) is saved under
-`dataset/open_datasets/_radar_adjustment/fields/` and skipped when present, so runs resume.
+`data/outputs/_radar_adjustment/fields/` and skipped when present, so runs resume.
 On an 8-core laptop: `prepare` ~5 min; `adjust` ~3 h (OpenMRG's 144 tasks ~25 min, OpenRainER's
 kriging ~10 min per month and variant); `extend` ~2.5 h (kriging maps without radar take ~40 min per OpenRainER month). Tests:
 `.venv/bin/python -m pytest tests/test_intercomparison_chain.py projects/maps/radar_adjustment/tests`

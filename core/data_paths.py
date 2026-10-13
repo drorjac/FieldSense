@@ -2,18 +2,18 @@
 
 Every input file is looked up in two roots, in this order:
 
-1. ``INTERIM`` = ``<repo>/data/interim/`` - a local override. Gitignored and
+1. ``LOCAL`` = ``<repo>/data/local/`` - a local override. Gitignored and
    empty by default; drop a file here (same relative path) to use it instead
    of the shared copy.
 2. ``SHARED``  = ``~/data/cml/`` - the machine's shared data store, one copy
    of each dataset used by several projects (override with ``$CML_DATA_ROOT``).
 
 Paths below are relative to those roots, in the ``~/data/cml`` layout. What
-each file is, and which code reads it, is listed in ``DATA.md``.
+each file is, and which code reads it, is listed in ``docs/data.md``.
 
 Downloads (Zenodo, MRMS, NEXRAD, IEM) are raw inputs too, so they are written
 to ``SHARED``. Files FieldSense *produces* - ``processed/``, ``_cml_rnn/``,
-model outputs - stay under ``OUTPUTS`` (``dataset/open_datasets/``).
+model outputs - stay under ``OUTPUTS`` (``data/outputs/``).
 """
 
 from __future__ import annotations
@@ -22,18 +22,18 @@ import os
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-INTERIM = REPO_ROOT / "data" / "interim"
+LOCAL = REPO_ROOT / "data" / "local"
 SHARED = Path(os.environ.get("CML_DATA_ROOT", Path.home() / "data" / "cml")).expanduser()
-OUTPUTS = REPO_ROOT / "dataset" / "open_datasets"
+OUTPUTS = REPO_ROOT / "data" / "outputs"
 
 
 def data_path(rel: str | Path) -> Path:
-    """An input file or folder: ``INTERIM/rel`` if present, else ``SHARED/rel``.
+    """An input file or folder: ``LOCAL/rel`` if present, else ``SHARED/rel``.
 
     Returns the ``SHARED`` path when neither exists, so a caller can download
     into it or raise a clear "not found" naming the canonical location.
     """
-    local = INTERIM / rel
+    local = LOCAL / rel
     return local if local.exists() else SHARED / rel
 
 

@@ -13,7 +13,7 @@ inputs, per link and hour ending T
     P.838-3 coefficients log10(a) and b.
 
     from core.cml.rnn import HourlyRNN
-    rnn = HourlyRNN("dataset/open_datasets/_cml_rnn/models/gru_all")
+    rnn = HourlyRNN("data/outputs/_cml_rnn/models/gru_all")
     hourly = rnn.estimate(links)          # (link, time) mm per hour, hours after the first day
 """
 

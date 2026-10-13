@@ -19,7 +19,7 @@ Each :class:`Network` gives the same three things for any window of its record:
 | ``openrainer`` (Emilia-Romagna, 2021-22) | 151 links x 2 channels, TSL+RSL, 1 min | 319 ARPAE gauges (15 min) | ARPAE composite, 15-min totals |
 | ``openmesh`` (New York City, Oct 2023 - May 2026; v1 to Jun 2024) | 732 sublinks (v1: 103), RSL only, 1 min to Apr 2025 | 37 WU PWS (5 min), 4 ASOS (hourly) | MRMS Pass 2, hourly, 0.01 deg |
 
-Hourly radar grids are cached per month under ``dataset/open_datasets/<folder>/processed/``.
+Hourly radar grids are cached per month under ``data/outputs/<folder>/processed/``.
 Time labels: every accumulation here is converted to hour-ENDING (the hour labelled 12:00
 is 11:00-12:00 UTC). The per-source conventions are in :data:`LABELS`; they were
 established by lagging each source against the links (see ``projects/maps/multisensor``).
@@ -222,7 +222,7 @@ class Network:
 # OpenMRG - Gothenburg, JJA 2015
 # ---------------------------------------------------------------------------
 class OpenMRG(Network):
-    # inputs, from ~/data/cml (or data/interim): see core/data_paths.py
+    # inputs, from ~/data/cml (or data/local): see core/data_paths.py
     CML = dp.data_path(dp.OPENMRG_CML)
     CML_META = dp.data_path(dp.OPENMRG_CML_META)
     RADAR = dp.data_path(dp.OPENMRG_RADAR)
@@ -300,7 +300,7 @@ class OpenMRG(Network):
 # OpenRainER - Emilia-Romagna, 2021-2022
 # ---------------------------------------------------------------------------
 class OpenRainER(Network):
-    # inputs, from ~/data/cml (or data/interim): see core/data_paths.py
+    # inputs, from ~/data/cml (or data/local): see core/data_paths.py
     RAW = dp.data_path(dp.OPENRAINER_DOWNLOAD)
 
     def _file(self, prefix: str, month: pd.Timestamp, archive: str) -> Path:

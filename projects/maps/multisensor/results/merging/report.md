@@ -316,4 +316,4 @@ The kriging products use a spherical variogram fitted to each network's radar (r
 
 ## Files
 
-`ranking_<network>_<subset>.csv` (every product, pooled), `scores_per_event.csv`, `events.csv`, `variograms.json`. Per-event inputs and station-hour tables are cached under `dataset/open_datasets/_multisensor_maps/merging/`.
+`ranking_<network>_<subset>.csv` (every product, pooled), `scores_per_event.csv`, `events.csv`, `variograms.json`. Per-event inputs and station-hour tables are cached under `data/outputs/_multisensor_maps/merging/`.

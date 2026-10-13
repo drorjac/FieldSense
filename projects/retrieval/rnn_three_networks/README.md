@@ -66,7 +66,7 @@ Validation RMSE picked each step (test weeks never used); test weeks shown for t
 | New York City (OpenMesh), 2023-24 | RSL only, 1 min | MRMS radar, WU PWS | [doi:10.5281/zenodo.15287692](https://doi.org/10.5281/zenodo.15287692), [doi:10.5281/zenodo.17508286](https://doi.org/10.5281/zenodo.17508286); Jacoby et al. (2026) |
 
 All are read through `core/opensense/networks.py`, hour-ending in UTC; file locations are in
-[`DATA.md`](../../../DATA.md). The time-label convention of each source (interval start or end)
+[`docs/data.md`](../../../docs/data.md). The time-label convention of each source (interval start or end)
 was established by lagging it against the links (see [`multisensor_maps`](../../maps/multisensor/)).
 
 ## What is trained on what
@@ -110,7 +110,7 @@ python projects/retrieval/rnn_three_networks/src/run.py train --name gru_physics
 python projects/retrieval/rnn_three_networks/src/run.py evaluate --name gru_physics_nbr    # -> results/gru_physics_nbr/
 ```
 
-Datasets and models are written to `dataset/open_datasets/_cml_rnn/` (not tracked).
+Datasets and models are written to `data/outputs/_cml_rnn/` (not tracked).
 `core.cml.rnn.HourlyRNN` runs a trained model on any link set; `projects/maps/multisensor` uses
 it as a map retrieval.
 
