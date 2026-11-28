@@ -2,11 +2,14 @@
 
 Two versions of the links are readable; **v2 is the default**:
 
-* **v2** - OpenMesh 2.0.0 (Zenodo 10.5281/zenodo.23283445, CC BY 4.0): 359 CMLs x up
-  to 4 sublinks, 732 configured, 2023-10-29 .. 2026-05-31 UTC (38 CMLs at 57-71 GHz,
-  6 at 24 GHz, 315 at 5 GHz). ``rsl`` is 1 min up to 2025-04-21; after that the
-  network kept only the window mean ``rsl_avg`` (hourly / 6-min polls), which
-  :func:`load_links` uses where ``rsl`` is missing.
+* **v2** - OpenMesh 2.x; the release is ``$OPENMESH_V2_RELEASE`` (default **2.1.0**,
+  Zenodo 10.5281/zenodo.24364841, CC BY 4.0): 376 links x up to 4 sublinks, 773
+  configured, 2023-10-29 .. 2026-11-01 UTC (67 links in the 60 GHz band, 58-69 GHz;
+  6 at 24 GHz; 303 at 5 GHz; 22 dual-frequency). 2.0.0 (Zenodo 23283445, to
+  2026-05-31) stays readable with ``OPENMESH_V2_RELEASE=2.0.0``. Both are downloaded
+  from Zenodo (md5-checked) on first use. ``rsl`` is 1 min up to 2025-04-21; after
+  that the network kept only the window mean ``rsl_avg`` (hourly / 6-min polls),
+  which :func:`load_links` uses where ``rsl`` is missing.
 * **v1** - the ESSD record (Zenodo 10.5281/zenodo.15287692, CC BY 4.0): 75 links x up to
   3 sublinks, **103 sublinks** with data, 1 min, 2023-10-29 .. 2024-07-01 UTC.
 
@@ -50,20 +53,38 @@ log = logging.getLogger(__name__)
 # inputs, from ~/data/cml (or data/local): see core/data_paths.py
 RAW = dp.data_path(dp.OPENMESH_ZIPS)            # v1: OpenMesh.zip, PWS_NYC_WU.zip
 EXTRACTED = dp.data_path(dp.OPENMESH_RELEASE)   # their contents
-V2_RAW = dp.data_path(dp.OPENMESH_V2_DOWNLOAD)  # v2: openmesh-2.0.0.zip
-V2_RECORD = dp.data_path(dp.OPENMESH_V2)        # its contents
+V2_RAW = dp.data_path(dp.OPENMESH_V2_DOWNLOAD)  # v2: openmesh-<release>.zip
+
+# OpenMesh 2.x releases on Zenodo: release -> (record id, fetch source, end of data)
+V2_RELEASES = {
+    "2.1.0": ("24364841", "openmesh_v2", "2026-11-01"),
+    "2.0.0": ("23283445", "openmesh_v2.0", "2026-06-01"),
+}
+V2_DEFAULT_RELEASE = "2.1.0"
 
 OPENMESH_FILE = "ds_openmesh.nc"
 LINKS_META_FILE = "links_metadata.csv"
 PWS_FILE = "pws_wu_os.nc"
 PWS_META_FILE = "pws_metadata.csv"
-V2_ZIP = "openmesh-2.0.0.zip"
 V2_LINKS = Path("data") / "links" / "openmesh_links.nc"
 
 VERSIONS = ("v2", "v1")
 DEFAULT = "v2"
-DOI = {"v1": "10.5281/zenodo.15287692", "v2": "10.5281/zenodo.23283445"}
-PERIOD = {"v1": ("2023-10-29", "2024-07-01"), "v2": ("2023-10-29", "2026-06-01")}
+
+
+def v2_release() -> str:
+    """The OpenMesh 2.x release v2 reads: ``$OPENMESH_V2_RELEASE``, else 2.1.0."""
+    rel = os.environ.get("OPENMESH_V2_RELEASE", V2_DEFAULT_RELEASE).strip().lstrip("v")
+    if rel not in V2_RELEASES:
+        raise ValueError(f"OPENMESH_V2_RELEASE must be one of {sorted(V2_RELEASES)}, got {rel!r}")
+    return rel
+
+
+V2_RELEASE = v2_release()
+V2_ZIP = f"openmesh-{V2_RELEASE}.zip"
+V2_RECORD = V2_RAW / f"openmesh-{V2_RELEASE}"   # the unpacked record
+DOI = {"v1": "10.5281/zenodo.15287692", "v2": f"10.5281/zenodo.{V2_RELEASES[V2_RELEASE][0]}"}
+PERIOD = {"v1": ("2023-10-29", "2024-07-01"), "v2": ("2023-10-29", V2_RELEASES[V2_RELEASE][2])}
 
 _active: str | None = None
 
@@ -96,9 +117,10 @@ def _check(version: str) -> str:
 def openmesh_path(download: bool = True, version: str | None = None) -> Path:
     """Path to the links file of ``version`` (default: :func:`active`).
 
-    v2: ``$OPENMESH_V2`` (the unpacked ``openmesh-2.0.0/`` folder, its parent, the
-    zip, or the ``.nc`` itself) -> ``~/data/cml/openmesh/release/openmesh-2.0.0/`` ->
-    the zip next to it, unpacked -> download the zip from Zenodo, if ``download``.
+    v2: ``$OPENMESH_V2`` (the unpacked ``openmesh-<release>/`` folder, the zip, or the
+    ``.nc`` itself) -> ``~/data/cml/openmesh/release/openmesh-<release>/`` -> the zip
+    next to it, unpacked -> download the zip from Zenodo (md5-checked), if ``download``.
+    ``<release>`` is :func:`v2_release` (default 2.1.0).
 
     v1: ``$OPENMESH_NC`` -> ``~/data/cml/openmesh/release_v1/`` -> download
     ``OpenMesh.zip`` from Zenodo (checksum verified) and extract it, if ``download``.
@@ -138,7 +160,7 @@ def _v2_links_in(root: Path) -> Path | None:
         return root
     if root.is_file() and root.suffix == ".zip":
         return _unpack_v2(root, root.parent)
-    for cand in [root / V2_LINKS, *sorted(root.glob(f"openmesh-*/{V2_LINKS}"))[::-1]]:
+    for cand in [root / V2_LINKS, root / f"openmesh-{V2_RELEASE}" / V2_LINKS]:
         if cand.exists():
             return cand
     return None
@@ -175,7 +197,7 @@ def _locate_v2(download: bool) -> Path:
         if not download:
             raise FileNotFoundError(f"{V2_RECORD / V2_LINKS} not found; {hint}")
         try:
-            fetch.fetch("openmesh_v2")
+            fetch.fetch(V2_RELEASES[V2_RELEASE][1])
         except (SystemExit, OSError, RuntimeError) as e:   # e.g. the record's files are not public yet
             raise FileNotFoundError(f"could not download OpenMesh v2 ({e}); {hint}") from None
     return _unpack_v2(zip_path, V2_RAW)
@@ -316,7 +338,10 @@ def load_links(start, end, links: Iterable[str] | Mapping[int, str] | None = Non
     out["frequency"].attrs["units"] = "GHz"
     out["length"].attrs["units"] = "km"
     version = "v2" if "rsl_avg" in ds.data_vars else "v1"
-    out.attrs = {"source": f"OpenMesh {version} (Zenodo {DOI[version]})", "openmesh_version": version,
+    release = ds.attrs.get("version", V2_RELEASE) if version == "v2" else "1.0.0"
+    doi = f"10.5281/zenodo.{V2_RELEASES[release][0]}" if release in V2_RELEASES else DOI[version]
+    out.attrs = {"source": f"OpenMesh {release} (Zenodo {doi})", "openmesh_version": version,
+                 "openmesh_release": release,
                  "start": str(pd.Timestamp(start)), "end": str(pd.Timestamp(end))}
     return out
 

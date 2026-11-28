@@ -28,8 +28,8 @@ the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/). File locat
 [`docs/data.md`](../../../docs/data.md).
 
 > **OpenMesh version.** The NYC numbers here were computed on OpenMesh v1 (the ESSD record,
-> 103 sublinks, Oct 2023 - Jun 2024). The code now reads v2 (OpenMesh 2.0.0,
-> [doi:10.5281/zenodo.23283445](https://doi.org/10.5281/zenodo.23283445)) by default; run with
+> 103 sublinks, Oct 2023 - Jun 2024). The code now reads v2 (OpenMesh 2.1.0,
+> [doi:10.5281/zenodo.24364841](https://doi.org/10.5281/zenodo.24364841)) by default; run with
 > `OPENMESH_DATASET=v1` to reproduce them. Link ids differ between the versions.
 
 ## In short

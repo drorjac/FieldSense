@@ -65,14 +65,16 @@ Two versions of the links; **v2 is the default**, `OPENMESH_DATASET=v1` reads v1
 two, and most v1 60 GHz paths are not in v2, so a v1 link list (`nyc_rain_maps`'
 `shared8`, `results/link_selection/`) is valid for v1 only.
 
-- **v2**: OpenMesh 2.0.0, [doi:10.5281/zenodo.23283445](https://doi.org/10.5281/zenodo.23283445) (CC BY 4.0).
-  359 CMLs / 732 sublinks (38 CMLs at 57–71 GHz, 6 at 24 GHz, 315 at 5 GHz),
-  2023-10-29 → 2026-05-31; 1-min `rsl` to 2025-04-21, then only the poll-window mean
-  `rsl_avg` (hourly / 6 min), which the loader uses where `rsl` is missing. Has ASOS,
-  GHCN-Daily and 10 MRMS days; **no PWS**.
-  Get it: `python -m core.opensense.fetch --dataset openmesh_v2` once the record's files are
-  public (they are restricted as of 2026-10-13), or download `openmesh-2.0.0.zip` and set
-  `OPENMESH_V2` to the zip, the unpacked `openmesh-2.0.0/` folder or its parent.
+- **v2**: OpenMesh 2.1.0 (default), [doi:10.5281/zenodo.24364841](https://doi.org/10.5281/zenodo.24364841) (CC BY 4.0).
+  376 links / 773 sublinks (67 links in the 60 GHz band, 6 at 24 GHz, 303 at 5 GHz; 22
+  dual-frequency), 2023-10-29 → 2026-11-01; 1-min `rsl` to 2025-04-21, then only the
+  poll-window mean `rsl_avg` (hourly / 6 min), which the loader uses where `rsl` is missing.
+  Has ASOS, METAR, GHCN-Daily and 10 MRMS days; **no PWS**.
+  Get it: downloaded from Zenodo (md5-checked) on first use, or
+  `python -m core.opensense.fetch --dataset openmesh_v2`; or set `OPENMESH_V2` to the zip,
+  the unpacked `openmesh-2.1.0/` folder or its parent. The previous release, 2.0.0
+  ([doi:10.5281/zenodo.23283445](https://doi.org/10.5281/zenodo.23283445), 372 links, to
+  2026-05-31), stays readable with `OPENMESH_V2_RELEASE=2.0.0` (fetch source `openmesh_v2.0`).
 - **v1**: the ESSD record, links [doi:10.5281/zenodo.15287692](https://doi.org/10.5281/zenodo.15287692) (CC BY 4.0).
   75 links / 103 sublinks, 1 min, 2023-10-29 → 2024-07-01.
 - **WU PWS** (both versions), [doi:10.5281/zenodo.17508286](https://doi.org/10.5281/zenodo.17508286)
@@ -80,8 +82,8 @@ two, and most v1 60 GHz paths are not in v2, so a v1 link list (`nyc_rain_maps`'
 
 | file | what it is | read by |
 |---|---|---|
-| `openmesh/release/openmesh-2.0.0.zip` | the v2 Zenodo package (515 MB) | `fetch --dataset openmesh_v2` writes it; unpacked on first use |
-| `openmesh/release/openmesh-2.0.0/data/links/openmesh_links.nc`, `links_metadata.csv` | v2 links: `rsl`, `rsl_avg`, `rsl_max` (dBm) | `core.opensense.openmesh`, `networks.OpenMesh`, `nyc_rain_maps` |
+| `openmesh/release/openmesh-2.1.0.zip` | the v2 Zenodo package (605 MB; 2.0.0 likewise) | `fetch --dataset openmesh_v2` writes it; unpacked on first use |
+| `openmesh/release/openmesh-2.1.0/data/links/openmesh_links.nc`, `links_metadata.csv` | v2 links: `rsl`, `rsl_avg`, `rsl_max` (dBm) | `core.opensense.openmesh`, `networks.OpenMesh`, `nyc_rain_maps` |
 | `openmesh/release_v1/zips/OpenMesh.zip`, `PWS_NYC_WU.zip` | the v1 and PWS Zenodo packages | `fetch --dataset openmesh[_pws]` writes them |
 | `openmesh/release_v1/ds_openmesh.nc` | v1 links: 75 links × 3 sublinks, 1-min RSL (dBm), 2023-10-29 → 2024-07-01 | `core.opensense.openmesh` with `OPENMESH_DATASET=v1`, `networks.OpenMesh`, `nyc_rain_maps` |
 | `openmesh/release_v1/links_metadata.csv` | per-sublink sites, frequency, length, polarization | same |

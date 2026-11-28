@@ -327,10 +327,13 @@ def _qc_dict(qc: QCConfig) -> dict:
 
 
 def default_selection_dir() -> Path:
-    """``results/link_selection`` for OpenMesh v1, ``results/link_selection_v2`` for v2:
-    link labels differ between the versions, so a selection is only valid for its own."""
+    """``results/link_selection`` for OpenMesh v1, ``results/link_selection_v<release>``
+    for v2 (e.g. ``link_selection_v2.1.0``): link labels and data differ between versions
+    and releases, so a selection is only valid for its own."""
     from .settings import repo_reports_dir
-    return repo_reports_dir() / ("link_selection" if om.active() == "v1" else "link_selection_v2")
+    if om.active() == "v1":
+        return repo_reports_dir() / "link_selection"
+    return repo_reports_dir() / f"link_selection_v{om.V2_RELEASE}"
 
 
 def load_or_select(folder: str | Path | None = None) -> SelectionResult:

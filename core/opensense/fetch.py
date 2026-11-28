@@ -85,16 +85,26 @@ SOURCES = {
         doi="10.5281/zenodo.15287692",
         default_files=("OpenMesh.zip",),     # NYC Mesh CML, 13.7 MB
     ),
-    # OpenMesh 2.0.0: 359 CMLs / 732 sublinks, 2023-10-29 .. 2026-05-31, with
-    # ASOS, GHCN-Daily and 10 MRMS days; no PWS (those stay in openmesh_pws)
+    # OpenMesh 2.1.0 (default v2): 376 links / 773 sublinks, 2023-10-29 .. 2026-11-01,
+    # with ASOS, METAR, GHCN-Daily and 10 MRMS days; no PWS (those stay in openmesh_pws)
     "openmesh_v2": Source(
+        name="OpenMesh 2.1.0",
+        record_id="24364841",
+        folder="OpenMesh_NYC",
+        raw_dir=dp.OPENMESH_V2_DOWNLOAD,
+        license="CC-BY-4.0",
+        doi="10.5281/zenodo.24364841",
+        default_files=("openmesh-2.1.0.zip",),   # 605 MB
+    ),
+    # OpenMesh 2.0.0: 372 links, 2023-10-29 .. 2026-05-31 (OPENMESH_V2_RELEASE=2.0.0)
+    "openmesh_v2.0": Source(
         name="OpenMesh 2.0.0",
         record_id="23283445",
         folder="OpenMesh_NYC",
         raw_dir=dp.OPENMESH_V2_DOWNLOAD,
         license="CC-BY-4.0",
         doi="10.5281/zenodo.23283445",
-        default_files=("openmesh-2.0.0.zip",),   # 515 MB
+        default_files=("openmesh-2.0.0.zip",),   # 606 MB
     ),
     "openmesh_pws": Source(
         name="OpenMesh PWS",

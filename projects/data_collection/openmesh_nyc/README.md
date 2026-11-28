@@ -19,8 +19,8 @@ opportunistically for high-resolution urban weather monitoring.
   [10.5281/zenodo.17508286](https://doi.org/10.5281/zenodo.17508286)
 - **Code:** https://github.com/drorjac/OpenMesh
 
-> **Versions.** OpenMesh 2.0.0 ([doi:10.5281/zenodo.23283445](https://doi.org/10.5281/zenodo.23283445),
-> 359 CMLs / 732 sublinks, Oct 2023 - May 2026) is what FieldSense reads by default; the ESSD
+> **Versions.** OpenMesh 2.1.0 ([doi:10.5281/zenodo.24364841](https://doi.org/10.5281/zenodo.24364841),
+> 376 links / 773 sublinks, Oct 2023 - Oct 2026; 2.0.0 with `OPENMESH_V2_RELEASE=2.0.0`) is what FieldSense reads by default; the ESSD
 > record below is v1 (`OPENMESH_DATASET=v1`). See `docs/data.md`.
 
 ## Structure

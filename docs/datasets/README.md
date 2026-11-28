@@ -28,7 +28,7 @@ NetCDF files under `data/outputs/<dataset>/processed/`.
 |---|---|---|---|---|---|
 | **OpenMRG** | Gothenburg, Sweden; Jun-Aug 2015 | 364 CMLs, radar, 11 gauges | `openmrg` (`8d`, `5min_2h`) | `fetch --dataset openmrg`, 318 MB | CC BY-SA 4.0 |
 | **OpenRainER** | Emilia-Romagna, Italy; 2021-2022 | CMLs, radar, gauges | `openrainer` (`8d`) | `fetch --dataset openrainer`, 1.4 GB by default | CC BY 4.0 |
-| **OpenMesh** | New York City; Oct 2023 - May 2026 (v1: to Jul 2024) | NYC Mesh community-network links, PWS, ASOS | `openmesh` (`1d`, `1w`, `20d`) | `fetch --dataset openmesh_v2` (v1: `openmesh`; PWS: `openmesh_pws`) | CC BY 4.0 (links), CC BY-NC 4.0 (PWS) |
+| **OpenMesh** | New York City; Oct 2023 - Oct 2026 (v1: to Jul 2024) | NYC Mesh community-network links, PWS, ASOS | `openmesh` (`1d`, `1w`, `20d`) | `fetch --dataset openmesh_v2` (v1: `openmesh`; PWS: `openmesh_pws`) | CC BY 4.0 (links), CC BY-NC 4.0 (PWS) |
 | **OpenMRG2 PWS** (preview) | Gothenburg, Sweden; Jun-Aug 2015 | 30 Netatmo PWS, 5 min | - | `fetch --dataset openmrg2_pws` | see [OpenSenseAction/OpenMRG2](https://github.com/OpenSenseAction/OpenMRG2) (not yet on Zenodo) |
 | **Amsterdam PWS** | Amsterdam, Netherlands; 2016-2018 | 134 Netatmo PWS, radar reference | `ams_pws` (`full_period`) | - | CC BY 4.0 |
 | **CML Netherlands** | Netherlands; 2011-2015 | nationwide CMLs | - | not automated yet | see source |
@@ -54,7 +54,7 @@ Cite the original dataset in anything that uses it.
 - **OpenMesh** - Jacoby, D. et al. (2026). OpenMesh: Wireless Signal Dataset for
   Opportunistic Urban Weather Sensing in New York City. *Earth System Science
   Data* 18, 5817-5836. [doi:10.5194/essd-18-5817-2026](https://doi.org/10.5194/essd-18-5817-2026).
-  Links: v2 (default) [doi:10.5281/zenodo.23283445](https://doi.org/10.5281/zenodo.23283445),
+  Links: v2 (default) [doi:10.5281/zenodo.24364841](https://doi.org/10.5281/zenodo.24364841),
   v1 [doi:10.5281/zenodo.15287692](https://doi.org/10.5281/zenodo.15287692);
   PWS: [doi:10.5281/zenodo.17508286](https://doi.org/10.5281/zenodo.17508286);
   code: [drorjac/OpenMesh](https://github.com/drorjac/OpenMesh);
