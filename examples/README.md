@@ -15,6 +15,10 @@ notebook per folder of that repository.
 | [`04_ams_pws`](04_ams_pws.ipynb) | Amsterdam PWS, 2016-2018 | PWS, radar-derived reference | monthly totals against the reference; what each PWS QC filter catches on one faulty station |
 | [`05_netherlands`](05_netherlands.ipynb) | Netherlands CML, one week of July 2012 (full dataset, not an example subset) | CML (15-min Pmin/Pmax), KNMI hourly gauges | the RAINLINK text format in the OpenSense layout; ~2700 paths over the country; one link's Pmin/Pmax beside a gauge in a storm |
 
+One notebook reads the results instead of a dataset: [`sql_queries`](sql_queries.ipynb)
+queries the score tables of every project, the storm lists and the sensors of the three
+city networks with SQL ([docs/sql.md](../docs/sql.md); needs the `sql` extra).
+
 ## Running
 
 From the repository root, with the `opensense` and `notebooks` extras installed

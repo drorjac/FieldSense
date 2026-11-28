@@ -5,7 +5,8 @@
 --   network    openmrg | openrainer | openmesh | netherlands | synthetic
 --   reference  what the estimate is scored against (radar, gauges, mrms, asos, target, ...)
 --   method     the estimate: a map, a retrieval, a product, a forecast
---   scope      the subset, written as the project writes it (cells, gauges, region, ...)
+--   scope      the subset, as the project writes it (cells, gauges, region, ...); NULL when
+--              the table scores one sample only
 --   event      the storm, for per-event tables (NULL when pooled), as the project names it
 --   event_start  its start hour, parsed from the name: join `events` on network + event_start
 --   lead_min   forecast lead time, nowcasting only
@@ -55,7 +56,8 @@ FROM {view}
 
 -- @block maps_multisensor*event_scores
 SELECT '{project}' AS project, '{file}' AS file, network, reference, estimate AS method,
-       'cells <= ' || near_km || ' km of a link' AS scope, event, COLUMNS({std})::DOUBLE
+       coalesce('cells <= ' || near_km || ' km of a link', 'all cells') AS scope, event,
+       COLUMNS({std})::DOUBLE
 FROM {view}
 
 -- @block maps_multisensor*link_scores

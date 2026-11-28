@@ -17,6 +17,7 @@ and tests where machine learning helps and where physics is enough.
 | learn the methods, step by step, on real data | [`tutorials/`](tutorials/): eleven executed notebooks, from the open datasets to multi-sensor nowcasting and corrected link maps |
 | see what is in each open dataset | [`examples/`](examples/) |
 | know which files are read, and where they live | [docs/data.md](docs/data.md), [`docs/datasets/README.md`](docs/datasets/README.md) |
+| query every project's scores, storms and sensors with SQL | [docs/sql.md](docs/sql.md), [`examples/sql_queries.ipynb`](examples/sql_queries.ipynb) |
 | find a paper, dataset or package | [docs/references.md](docs/references.md) |
 
 ## The chain
