@@ -6,7 +6,8 @@
 --   reference  what the estimate is scored against (radar, gauges, mrms, asos, target, ...)
 --   method     the estimate: a map, a retrieval, a product, a forecast
 --   scope      the subset, written as the project writes it (cells, gauges, region, ...)
---   event      the storm, for per-event tables (NULL when pooled)
+--   event      the storm, for per-event tables (NULL when pooled), as the project names it
+--   event_start  its start hour, parsed from the name: join `events` on network + event_start
 --   lead_min   forecast lead time, nowcasting only
 --   metric     lower case, as the project names it: nrmse, rmse, corr, csi, csi_1, fss_10km, ...
 --   value      the number, as published
@@ -20,11 +21,12 @@
 -- blocks are joined with UNION ALL BY NAME, so a block lists only the columns it has, and
 -- unpivoted once; NULL values are dropped. {std} is the set of score columns that most
 -- projects share (n, coverage, mean_ref, mean_est, bias, rel_bias, mae, rmse, nrmse, corr,
--- pod, far, csi).
+-- pod, far, csi). The `always` block is added once: it fixes the key columns and their
+-- types, whichever result files are on disk.
 
 CREATE OR REPLACE VIEW scores AS
 SELECT project, file, network, reference, method, scope, event,
-       lead_min::INTEGER AS lead_min, lower(metric) AS metric, value
+       event_start(event) AS event_start, lead_min::INTEGER AS lead_min, lower(metric) AS metric, value
 FROM (
     UNPIVOT (SELECT * FROM ({blocks}))
     ON COLUMNS(* EXCLUDE (project, file, network, reference, method, scope, event, lead_min))
@@ -32,6 +34,12 @@ FROM (
 )
 
 -- @blocks
+
+-- @block always
+SELECT NULL::VARCHAR AS project, NULL::VARCHAR AS file, NULL::VARCHAR AS network,
+       NULL::VARCHAR AS reference, NULL::VARCHAR AS method, NULL::VARCHAR AS scope,
+       NULL::VARCHAR AS event, NULL::INTEGER AS lead_min, NULL::DOUBLE AS n
+WHERE false
 
 -- maps/multisensor: links, gauges and radar on one grid, three networks ----------------
 

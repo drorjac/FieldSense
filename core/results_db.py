@@ -16,7 +16,10 @@ Every project writes its scores as CSV under ``projects/<stage>/<project>/result
                        ``sensors=True``: one row per sublink (sites, mid-point, length,
                        frequency, polarization) and per point gauge (see :func:`add_sensors`)
 
-and the macro ``haversine_km(lat1, lon1, lat2, lon2)``.
+and the macros ``haversine_km(lat1, lon1, lat2, lon2)`` and ``event_start(name)`` (the
+start hour in a storm's name: the projects write ``20150602T04``, ``openmrg 2015-06-02
+04`` or ``openmesh_20231121T18``; ``scores`` and ``events`` carry it as ``event_start``,
+the column to join them on, with ``network``).
 
 Nothing is computed again: the views read the committed CSVs as they are, so a
 query returns the published numbers.
@@ -46,7 +49,13 @@ from core.data_paths import OUTPUTS, REPO_ROOT
 PROJECTS = REPO_ROOT / "projects"
 SQL_DIR = Path(__file__).resolve().parent / "sql"
 
-_MACROS = """
+_MACROS = r"""
+-- the start hour in a storm's name, however a project writes it:
+-- 20150602T04, openmrg 2015-06-02 04, openmesh_20231121T18, rain 2023-10-29 08
+CREATE OR REPLACE MACRO event_start(e) AS
+    try_strptime(regexp_replace(
+        regexp_extract(e, '(\d{4})-?(\d{2})-?(\d{2})[T ](\d{2})', 0), '[-T ]', '', 'g'),
+        '%Y%m%d%H');
 CREATE OR REPLACE MACRO haversine_km(lat1, lon1, lat2, lon2) AS
     2 * 6371.0088 * asin(sqrt(
         pow(sin(radians(lat2 - lat1) / 2), 2)
@@ -124,19 +133,23 @@ def _run_script(con, path: Path, catalog: pd.DataFrame) -> None:
     """Run a ``core/sql`` script (format in ``core/sql/scores.sql``).
 
     Each ``-- @block <globs>`` is repeated for every result view matching a glob; a glob
-    matching nothing (results not on disk) adds no block."""
+    matching nothing (results not on disk) adds no block. ``-- @block always`` is added
+    once, as written."""
     text = path.read_text()
     head, _, body = text.partition("-- @blocks")
     selects = []
     for chunk in body.split("-- @block ")[1:]:
         globs, _, sql = chunk.partition("\n")
         sql = "\n".join(line for line in sql.splitlines() if not line.lstrip().startswith("--"))
+        if globs.split() == ["always"]:            # the typed key columns, no rows
+            selects.append(sql.strip())
+            continue
         for row in catalog.itertuples():
             if any(fnmatch.fnmatchcase(row.view, g) for g in globs.split()):
                 fill = {"{view}": f'"{row.view}"', "{project}": row.project,
                         "{file}": row.file, "{std}": _STD}
                 selects.append(re.sub(r"\{\w+\}", lambda m: fill.get(m[0], m[0]), sql.strip()))
-    if selects:
+    if len(selects) > 1:
         blocks = "\nUNION ALL BY NAME\n".join(f"({s})" for s in selects)
         _sql(con, head.strip().replace("{blocks}", blocks))
 
