@@ -43,6 +43,8 @@ opensense = [
 mergeplg-main = ["mergeplg @ git+https://github.com/OpenSenseAction/mergeplg.git@dd380b1ed9b5b6bd38fdb3dfdfcca1659ceb8128"]
 # MRMS radar (core.radar.mrms) decodes GRIB2 with ecCodes; the wheel bundles the library
 mrms = ["eccodes>=2.37"]
+# core.results_db: SQL over the committed result tables and the sensor catalog
+sql = ["duckdb>=1.1"]
 dev = ["pytest"]
 
 # Only core/ is a package. Projects are scripts and notebooks that import it.
