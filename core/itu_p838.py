@@ -27,7 +27,8 @@ from typing import Tuple
 
 import numpy as np
 
-__all__ = ["ITU_P838_TABLE", "get_k_alpha", "specific_attenuation"]
+__all__ = ["ITU_P838_TABLE", "get_k_alpha", "specific_attenuation",
+           "k_z_coefficients", "attenuation_from_dbz"]
 
 # ITU-R P.838-3 Table 5 (March 2005): frequency (GHz) -> (k, alpha)
 ITU_P838_TABLE = {
@@ -155,6 +156,38 @@ def specific_attenuation(rain_mm_h, freq_ghz: float, pol: str = "vertical"):
     k, alpha = get_k_alpha(freq_ghz, pol)
     r = np.clip(np.asarray(rain_mm_h, dtype=float), 0.0, None)
     return k * r**alpha
+
+
+def k_z_coefficients(freq_ghz: float, pol: str = "vertical",
+                     zr_a: float = 200.0, zr_b: float = 1.6) -> Tuple[float, float]:
+    """Coefficients ``(c, d)`` of ``k = c * Z**d`` (k in dB/km, Z in mm^6 m^-3).
+
+    Composes the radar relation ``Z = zr_a * R**zr_b`` with the ITU-R P.838-3
+    relation ``k = k_itu * R**alpha``: ``c = k_itu * zr_a**(-alpha / zr_b)`` and
+    ``d = alpha / zr_b``. Algebraically the same as Z -> R -> k, so it carries both
+    drop-size assumptions; it only skips the intermediate rain field.
+    """
+    k_itu, alpha = get_k_alpha(freq_ghz, pol)
+    d = alpha / zr_b
+    return k_itu * zr_a ** (-d), d
+
+
+def attenuation_from_dbz(dbz, freq_ghz: float, pol: str = "vertical",
+                         zr_a: float = 200.0, zr_b: float = 1.6,
+                         dbz_min: float | None = None):
+    """Specific attenuation (dB/km) at a link frequency from radar reflectivity (dBZ).
+
+    Applied pixel by pixel, so it works on a scalar, a NumPy array or an xarray
+    DataArray of any shape. ``dbz_min``: reflectivities at or below it (the
+    product's no-echo value: -30 in OpenMRG; in OpenRainER it is stored as
+    -19.686, so pass -19.6) give 0.
+    Missing values stay NaN.
+    """
+    c, d = k_z_coefficients(freq_ghz, pol, zr_a, zr_b)
+    k = c * 10.0 ** (d * dbz / 10.0)
+    if dbz_min is not None:
+        k = k * (dbz > dbz_min)
+    return k
 
 
 if __name__ == "__main__":

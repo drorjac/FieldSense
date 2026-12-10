@@ -13,6 +13,7 @@ and what does each sensor add when links, gauges, weather stations and radar are
 | [`netherlands`](netherlands/) | RAINLINK over the whole Dutch network (15-min Pmin/Pmax), summer 2012: paths and IDW maps against KNMI's hourly gauges | Netherlands CML | `notebooks/01_netherlands.ipynb` |
 | [`archive_pipeline`](archive_pipeline/) | (frozen) the first end-to-end version, raw data to merged maps; kept for its results, superseded by the three above | OpenMRG, OpenRainER | `notebooks/02_end_to_end.ipynb` |
 | [`learned_2d`](learned_2d/) | proposed project: starter. Learned link-to-map models (`docs/pre_projects/2d_project.md`): the dataset (link channels, link table, radar target, gauges, split by storm event), IDW / kriging / GMZ scored with the proposal's metrics, a minimal U-Net, simulated truth | OpenMRG | `notebooks/01_dataset.ipynb` |
+| [`radar_attenuation`](radar_attenuation/) | specific-attenuation maps (dB/km) at a link frequency straight from radar reflectivity, k = c Z^d from Z-R and ITU-R P.838-3 | OpenMRG, OpenRainER | `src/attenuation_maps.py` |
 
 **Headlines.**
 - Retrieval matters more than interpolation: the spread between retrievals is several times
