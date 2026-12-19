@@ -14,9 +14,12 @@ from typing import Any
 from ..core import Item
 from .base import BudgetTracker, Completion, Messages, Model
 
+SAFETY = 1.25  # margin on the worst-case estimate
+
 
 def _est_tokens(messages: Messages) -> int:
-    return int(sum(len(m["content"]) for m in messages) / 3.0) + 16  # conservative chars/token
+    # numeric CSV tokenises at ~2 chars/token, prose at ~4; use 2 to stay conservative
+    return int(sum(len(m["content"]) for m in messages) / 2.0) + 32
 
 
 class _APIModel(Model):
@@ -39,7 +42,7 @@ class _APIModel(Model):
 
     def generate(self, messages: Messages, max_tokens: int, *, stop: list[str] | None = None,
                  item: Item | None = None, context: dict[str, Any] | None = None) -> Completion:
-        self.budget.reserve(_est_tokens(messages) * self.p_in + max_tokens * self.p_out)
+        self.budget.reserve(SAFETY * (_est_tokens(messages) * self.p_in + max_tokens * self.p_out))
         t0 = time.time()
         err: Exception | None = None
         for attempt in range(self.max_retries):
@@ -80,7 +83,7 @@ class AnthropicModel(_APIModel):
 
 
 class OpenAIModel(_APIModel):
-    env_keys = ("OPENAI_API_KEY",)
+    env_keys: tuple[str, ...] = ("OPENAI_API_KEY",)
 
     def __init__(self, *a: Any, **kw: Any):
         super().__init__(*a, **kw)
@@ -89,7 +92,7 @@ class OpenAIModel(_APIModel):
         self.client = openai.OpenAI()  # reads OPENAI_API_KEY
 
     def _call(self, messages: Messages, max_tokens: int, stop: list[str] | None) -> tuple[str, int, int]:
-        r = self.client.chat.completions.create(model=self.model_id, messages=messages,  # type: ignore[arg-type]
+        r = self.client.chat.completions.create(model=self.model_id, messages=messages,
                                                 max_completion_tokens=max_tokens, stop=stop or None, temperature=0)
         text = r.choices[0].message.content or ""
         u = r.usage

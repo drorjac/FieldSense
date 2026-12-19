@@ -46,9 +46,13 @@ target-version = "py310"
 select = ["E", "F", "I", "B", "UP", "SIM"]
 ignore = ["E501"]
 
+[tool.ruff.lint.per-file-ignores]
+"src/sensoreval/cli.py" = ["B008"]  # typer idiom
+
 [tool.mypy]
 python_version = "3.10"
 ignore_missing_imports = true
 warn_unused_ignores = true
 disallow_untyped_defs = true
 files = ["src/sensoreval"]
+exclude = ["sandbox_boot\\.py$"]

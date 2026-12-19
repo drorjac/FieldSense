@@ -52,6 +52,7 @@ class UnitReasoning(TaskFamily):
         sub = p["subtype"]
         value, unit = self.truth(p)
         cols: tuple[Column, ...] = ()
+        sc: tuple[Scalar, ...]
         if sub == "path_att":
             intro = "A microwave link has a uniform {n:gamma} along its path."
             q = "What is the total path attenuation in {u:answer}?"

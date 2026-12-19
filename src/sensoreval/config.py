@@ -53,7 +53,7 @@ class RunConfig(BaseModel):
     n_per_family_override: dict[str, int] = Field(default_factory=dict)
     families: list[str] = Field(default_factory=lambda: list(FAMILIES))
     perturbations: list[str] = Field(default_factory=lambda: list(PERTURBATIONS))
-    modes: list[Mode] = Field(default_factory=lambda: ["plain"])
+    modes: list[Mode] = Field(default_factory=lambda: list[Mode](["plain"]))
     max_tokens_plain: int = 32
     budget_usd: float = 20.0
     models: list[ModelSpec]

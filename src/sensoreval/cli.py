@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 from pathlib import Path
 
@@ -28,6 +29,18 @@ def run(config: Path = typer.Option(..., "--config", "-c", help="YAML run config
         s = run_judge(cfg, out)
         typer.echo(f"judge: agreement={s['agreement']:.3f} on {s['n_validation']} parsed replies; used={s['used']}")
     typer.echo(f"predictions in {out}")
+
+
+@app.command()
+def judge(config: Path = typer.Option(..., "--config", "-c"), name: str = typer.Option(None)) -> None:
+    """Run (or re-run) the validated answer-extraction judge on an existing run directory."""
+    from .config import load_config
+    from .judge import run_judge
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    cfg = load_config(config, {"name": name})
+    s = run_judge(cfg, cfg.run_dir)
+    typer.echo(json.dumps(s, indent=2))
 
 
 @app.command()
