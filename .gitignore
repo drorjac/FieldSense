@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.idea/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+results/runs/*/sandbox/
+results/runs/*/cache/
+.DS_Store
