@@ -77,7 +77,7 @@ def detect_event(att: np.ndarray, k_sigma: float = 3.0, min_run: int = 3) -> tup
     sig = max(robust_sigma(a), 1e-6)
     resid = a - robust_trend(a)
     sm = np.convolve(resid, np.ones(3) / 3, mode="valid")
-    score = float(sm.max() / sig)
+    score = float(np.max(sm) / sig)
     above = sm > 2.5 * sig
     run = best = 0
     for v in above:

@@ -50,7 +50,8 @@ class _Scripted(Model):
         if item is None:
             raise ValueError(f"{self.name} needs the item")
         if _in_agent_mode(messages) and not _seen_tool_output(messages):
-            code = self.code if item.columns else "import json\nprint(sorted(json.load(open('meta.json'))))\n"
+            own_code = type(self).code is not _Scripted.code
+            code = self.code if (item.columns or own_code) else "import json\nprint(sorted(json.load(open('meta.json'))))\n"
             return Completion(text=f"Let me look at the data.\n```python\n{code}```\n")
         a = self.answer(item, messages)
         return Completion(text=f"ANSWER: {_fmt_answer(a)}\nCONFIDENCE: {self.confidence}")

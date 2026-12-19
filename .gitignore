@@ -9,3 +9,6 @@ __pycache__/
 results/runs/*/sandbox/
 results/runs/*/cache/
 .DS_Store
+results/runs/ci/
+results/runs/*/cache/
+results/logs/

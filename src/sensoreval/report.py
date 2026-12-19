@@ -36,7 +36,8 @@ VARIANTS = ["original", *PERTURBATIONS]
 # ---------------------------------------------------------------- loading
 
 def load_runs(run_dirs: list[Path]) -> tuple[pd.DataFrame, dict[str, Any]]:
-    frames, extra = [], {"judge": [], "meta": []}
+    frames: list[pd.DataFrame] = []
+    extra: dict[str, list[dict[str, Any]]] = {"judge": [], "meta": []}
     for d in run_dirs:
         p = d / "predictions.jsonl"
         if not p.exists():
@@ -216,7 +217,7 @@ def fig_gaps(gaps: pd.DataFrame, models: list[str], path: Path, title: str) -> N
 def fig_heatmaps(df: pd.DataFrame, models: list[str], mode: str, path: Path) -> None:
     fams = sorted(df.family.unique())
     fig, axes = plt.subplots(1, len(models), figsize=(4.2 * len(models) + 1, 0.42 * len(fams) + 2.2), squeeze=False)
-    for ax, m in zip(axes[0], models):
+    for ax, m in zip(axes[0], models, strict=True):
         sub = df[(df.model == m) & (df["mode"] == mode)]
         t = sub.pivot_table(index="family", columns="variant", values="correct", aggfunc="mean").reindex(
             index=fams, columns=[v for v in VARIANTS if v in set(sub.variant)])
@@ -244,7 +245,7 @@ def fig_reliability(df: pd.DataFrame, models: list[str], mode: str, path: Path) 
         sub = df[(df.model == m) & (df["mode"] == mode)]
         bins = reliability_bins(sub.confidence.astype(float).to_numpy(), sub.correct.to_numpy())
         if bins:
-            x, y, n = zip(*bins)
+            x, y, _n = zip(*bins, strict=True)
             ax.plot(x, y, "-o", color=SERIES[mi], lw=2, ms=6, label=m.split("/")[-1], markeredgecolor="white")
     ax.set_xlabel("stated confidence", color=INK2, fontsize=9)
     ax.set_ylabel("observed accuracy", color=INK2, fontsize=9)

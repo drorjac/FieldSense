@@ -42,8 +42,9 @@ def parse_number(s: str) -> float | None:
 def parse_label(s: str, choices: tuple[str, ...]) -> str | None:
     s = _clean(s).lower().rstrip(".!")
     first = re.split(r"[\s,.;:()]+", s, maxsplit=1)[0] if s else ""
+    head = re.split(r"[\s,.;:()]+", s)[:4]
     for c in choices:
-        if first == c:
+        if first == c and not any(o in head for o in choices if o != c):
             return c
     hits = set()
     for c in choices:

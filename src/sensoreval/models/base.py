@@ -94,7 +94,8 @@ class CachedModel(Model):
 
     def generate(self, messages: Messages, max_tokens: int, *, stop: list[str] | None = None,
                  item: Item | None = None, context: dict[str, Any] | None = None) -> Completion:
-        k = self.key(self.name, messages, max_tokens, stop)
+        # scripted baselines read the item itself, so identical messages do not imply identical replies
+        k = self.key(self.name + ("|" + item.item_id if (self.is_mock and item) else ""), messages, max_tokens, stop)
         if k in self._cache:
             c = Completion(**self._cache[k])
             c.cached = True
