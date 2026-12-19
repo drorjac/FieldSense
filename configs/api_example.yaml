@@ -1,0 +1,18 @@
+# Example for API models. Keys come ONLY from environment variables
+# (ANTHROPIC_API_KEY, OPENAI_API_KEY, AZURE_OPENAI_API_KEY + AZURE_OPENAI_ENDPOINT).
+# Prices are USD per 1M tokens and drive the hard budget cap; check current prices before running.
+# NOT run in this build (no key was available).
+name: api_example
+seeds: [0, 1, 2]
+n_per_family: 8
+n_per_family_override: {rain_detection_real: 20}
+modes: [plain, agent]
+budget_usd: 20.0
+models:
+  - {provider: anthropic, id: claude-haiku-5-5, price_in: 1.0, price_out: 5.0}
+  - {provider: openai, id: gpt-4o-mini, price_in: 0.15, price_out: 0.6}
+  - {provider: azure, id: my-gpt-deployment, price_in: 2.5, price_out: 10.0}
+judge:
+  enabled: true
+  model: {provider: anthropic, id: claude-haiku-5-5, price_in: 1.0, price_out: 5.0}
+output_dir: results/runs
