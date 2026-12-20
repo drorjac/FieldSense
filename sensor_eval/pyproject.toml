@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 license = { text = "MIT" }
 dependencies = [
   "numpy>=1.24",
-  "scipy>=1.10",
+  "labcore",  # shared core, installed from ../core (pip install -e ../core)
   "pandas>=2.0",
   "matplotlib>=3.7",
   "pyyaml>=6.0",

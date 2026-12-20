@@ -9,34 +9,17 @@ from __future__ import annotations
 
 from typing import Any
 
+from labcore.llm import build_llm
+
 from .base import BudgetExceeded, BudgetTracker, CachedModel, Completion, Model
 from .mock import MOCKS
 
 
 def build_model(spec: dict[str, Any], budget: BudgetTracker) -> Model:
     provider = spec["provider"]
-    mid = spec["id"]
-    name = spec.get("name")
     if provider == "mock":
-        return MOCKS[mid]()
-    if provider == "hf":
-        from .hf import HFModel
-
-        return HFModel(mid, device=spec.get("device", "auto"), dtype=spec.get("dtype", "auto"), name=name)
-    prices = {"price_in_per_mtok": float(spec["price_in"]), "price_out_per_mtok": float(spec["price_out"])}
-    if provider == "anthropic":
-        from .api import AnthropicModel
-
-        return AnthropicModel(mid, budget=budget, name=name, **prices)
-    if provider == "openai":
-        from .api import OpenAIModel
-
-        return OpenAIModel(mid, budget=budget, name=name, **prices)
-    if provider == "azure":
-        from .api import AzureOpenAIModel
-
-        return AzureOpenAIModel(mid, budget=budget, name=name, **prices)
-    raise ValueError(f"unknown provider {provider!r}")
+        return MOCKS[spec["id"]]()
+    return build_llm(spec, budget)
 
 
 def model_display_name(spec: dict[str, Any]) -> str:

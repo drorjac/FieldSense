@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Literal
 
-import yaml
+from labcore.config import load_yaml
 from pydantic import BaseModel, Field, field_validator
 
 from .perturbations import PERTURBATIONS
@@ -83,7 +83,5 @@ class RunConfig(BaseModel):
 
 
 def load_config(path: str | Path, overrides: dict[str, Any] | None = None) -> RunConfig:
-    data = yaml.safe_load(Path(path).read_text())
-    if overrides:
-        data.update({k: v for k, v in overrides.items() if v is not None})
+    data = load_yaml(path, overrides)
     return RunConfig.model_validate(data)

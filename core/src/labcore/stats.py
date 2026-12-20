@@ -1,11 +1,12 @@
-"""Statistics: bootstrap CIs, paired tests, multiple-comparison correction, calibration."""
+"""Statistics shared by all projects: bootstrap CIs, paired tests, multiple-comparison correction,
+calibration. numpy only (the exact binomial test is computed with integer arithmetic)."""
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 
 import numpy as np
-from scipy.stats import binomtest
 
 
 def bootstrap_mean_ci(x: Sequence[float], n_boot: int = 2000, alpha: float = 0.05,
@@ -37,6 +38,22 @@ def cluster_bootstrap_mean_ci(values: Sequence[float], clusters: Sequence[str], 
     return float(v.mean()), float(lo), float(hi)
 
 
+def binom_two_sided_half(k: int, n: int) -> float:
+    """Exact two-sided binomial test p-value for k successes in n trials with p = 0.5."""
+    if n == 0:
+        return 1.0
+    m = min(k, n - k)
+    tail = sum(math.comb(n, i) for i in range(m + 1))
+    return min(1.0, 2 * tail / 2**n) if 2 * m != n else 1.0
+
+
+def paired_bootstrap_diff_ci(a: Sequence[float], b: Sequence[float], n_boot: int = 2000, alpha: float = 0.05,
+                             seed: int = 0) -> tuple[float, float, float]:
+    """CI of mean(a - b) where a[i], b[i] are paired outcomes on the same unit (episode, user, item)."""
+    d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
+    return bootstrap_mean_ci(d, n_boot=n_boot, alpha=alpha, seed=seed)
+
+
 def mcnemar_exact(a_correct: Sequence[bool], b_correct: Sequence[bool]) -> tuple[int, int, float]:
     """Exact McNemar test on paired binary outcomes. Returns (b, c, two-sided p) where
     b = a right & b wrong, c = a wrong & b right."""
@@ -46,7 +63,7 @@ def mcnemar_exact(a_correct: Sequence[bool], b_correct: Sequence[bool]) -> tuple
     n01 = int(np.sum(~a & b))
     if n10 + n01 == 0:
         return n10, n01, 1.0
-    return n10, n01, float(binomtest(n10, n10 + n01, 0.5).pvalue)
+    return n10, n01, binom_two_sided_half(n10, n10 + n01)
 
 
 def holm(pvals: Sequence[float]) -> list[float]:

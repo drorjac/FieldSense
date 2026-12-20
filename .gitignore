@@ -6,9 +6,15 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 *.egg-info/
-results/runs/*/sandbox/
-results/runs/*/cache/
 .DS_Store
-results/runs/ci/
-results/runs/*/cache/
-results/logs/
+
+# run artefacts that are large or regenerated (all projects)
+**/results/runs/*/sandbox/
+**/results/runs/*/cache/
+**/results/logs/
+sensor_eval/results/runs/ci/
+**/results/runs/ci*/
+
+# downloaded third-party data (never committed; see each project's download script)
+**/data/raw/
+**/checkpoints/

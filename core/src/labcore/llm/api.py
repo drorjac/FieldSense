@@ -11,7 +11,6 @@ import os
 import time
 from typing import Any
 
-from ..core import Item
 from .base import BudgetTracker, Completion, Messages, Model
 
 SAFETY = 1.25  # margin on the worst-case estimate
@@ -41,7 +40,7 @@ class _APIModel(Model):
         raise NotImplementedError
 
     def generate(self, messages: Messages, max_tokens: int, *, stop: list[str] | None = None,
-                 item: Item | None = None, context: dict[str, Any] | None = None) -> Completion:
+                 item: Any = None, context: dict[str, Any] | None = None) -> Completion:
         self.budget.reserve(SAFETY * (_est_tokens(messages) * self.p_in + max_tokens * self.p_out))
         t0 = time.time()
         err: Exception | None = None
