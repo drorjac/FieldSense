@@ -1,5 +1,5 @@
 PY ?= python
-PROJECTS := sensor_eval
+PROJECTS := sensor_eval agentic_ops
 .PHONY: install test-all lint-all run-all
 
 install:

@@ -7,9 +7,10 @@ import math
 from collections.abc import Sequence
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 
-def bootstrap_mean_ci(x: Sequence[float], n_boot: int = 2000, alpha: float = 0.05,
+def bootstrap_mean_ci(x: ArrayLike, n_boot: int = 2000, alpha: float = 0.05,
                       seed: int = 0) -> tuple[float, float, float]:
     """Percentile bootstrap CI of the mean. `x` holds one value per independent unit (base item)."""
     a = np.asarray(x, dtype=float)
@@ -23,7 +24,7 @@ def bootstrap_mean_ci(x: Sequence[float], n_boot: int = 2000, alpha: float = 0.0
     return float(a.mean()), float(lo), float(hi)
 
 
-def cluster_bootstrap_mean_ci(values: Sequence[float], clusters: Sequence[str], n_boot: int = 2000,
+def cluster_bootstrap_mean_ci(values: ArrayLike, clusters: Sequence[str], n_boot: int = 2000,
                               alpha: float = 0.05, seed: int = 0) -> tuple[float, float, float]:
     """Bootstrap resampling whole clusters (e.g. all variants of one base item, or one dataset seed)."""
     v = np.asarray(values, dtype=float)
@@ -47,14 +48,14 @@ def binom_two_sided_half(k: int, n: int) -> float:
     return min(1.0, 2 * tail / 2**n) if 2 * m != n else 1.0
 
 
-def paired_bootstrap_diff_ci(a: Sequence[float], b: Sequence[float], n_boot: int = 2000, alpha: float = 0.05,
+def paired_bootstrap_diff_ci(a: ArrayLike, b: ArrayLike, n_boot: int = 2000, alpha: float = 0.05,
                              seed: int = 0) -> tuple[float, float, float]:
     """CI of mean(a - b) where a[i], b[i] are paired outcomes on the same unit (episode, user, item)."""
     d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
     return bootstrap_mean_ci(d, n_boot=n_boot, alpha=alpha, seed=seed)
 
 
-def mcnemar_exact(a_correct: Sequence[bool], b_correct: Sequence[bool]) -> tuple[int, int, float]:
+def mcnemar_exact(a_correct: ArrayLike, b_correct: ArrayLike) -> tuple[int, int, float]:
     """Exact McNemar test on paired binary outcomes. Returns (b, c, two-sided p) where
     b = a right & b wrong, c = a wrong & b right."""
     a = np.asarray(a_correct, dtype=bool)
@@ -66,7 +67,7 @@ def mcnemar_exact(a_correct: Sequence[bool], b_correct: Sequence[bool]) -> tuple
     return n10, n01, binom_two_sided_half(n10, n10 + n01)
 
 
-def holm(pvals: Sequence[float]) -> list[float]:
+def holm(pvals: ArrayLike) -> list[float]:
     """Holm-Bonferroni adjusted p-values (same order as input)."""
     p = np.asarray(pvals, dtype=float)
     m = p.size
@@ -79,7 +80,7 @@ def holm(pvals: Sequence[float]) -> list[float]:
     return [float(x) for x in adj]
 
 
-def ece(conf: Sequence[float], correct: Sequence[bool], n_bins: int = 10) -> float:
+def ece(conf: ArrayLike, correct: ArrayLike, n_bins: int = 10) -> float:
     """Expected calibration error with equal-width bins."""
     c = np.asarray(conf, dtype=float)
     y = np.asarray(correct, dtype=float)
@@ -96,14 +97,14 @@ def ece(conf: Sequence[float], correct: Sequence[bool], n_bins: int = 10) -> flo
     return float(total)
 
 
-def brier(conf: Sequence[float], correct: Sequence[bool]) -> float:
+def brier(conf: ArrayLike, correct: ArrayLike) -> float:
     c = np.asarray(conf, dtype=float)
     y = np.asarray(correct, dtype=float)
     ok = np.isfinite(c)
     return float(np.mean((c[ok] - y[ok]) ** 2)) if ok.any() else float("nan")
 
 
-def reliability_bins(conf: Sequence[float], correct: Sequence[bool], n_bins: int = 10) -> list[tuple[float, float, int]]:
+def reliability_bins(conf: ArrayLike, correct: ArrayLike, n_bins: int = 10) -> list[tuple[float, float, int]]:
     c = np.asarray(conf, dtype=float)
     y = np.asarray(correct, dtype=float)
     ok = np.isfinite(c)
