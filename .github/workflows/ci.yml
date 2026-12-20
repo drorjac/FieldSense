@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ["3.10", "3.12"]
-        project: [core, sensor_eval, agentic_ops]
+        project: [core, sensor_eval, agentic_ops, noisy_profiles]
     defaults:
       run:
         working-directory: ${{ matrix.project }}

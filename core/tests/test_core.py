@@ -10,7 +10,14 @@ from labcore.metrics import calibration_kl, category_distribution, ndcg_at_k, re
 from labcore.runner import JsonlStore, write_run_meta
 from labcore.seeding import rng_for, stable_seed
 from labcore.splits import LeakageError, TimeSplit, check_no_leakage, episode_split, global_time_split
-from labcore.stats import binom_two_sided_half, bootstrap_mean_ci, holm, mcnemar_exact, paired_bootstrap_diff_ci
+from labcore.stats import (
+    binom_two_sided_half,
+    bootstrap_mean_ci,
+    holm,
+    mcnemar_exact,
+    paired_bootstrap_diff_ci,
+    paired_permutation_p,
+)
 
 
 def test_seeding_is_stable_and_independent():
@@ -66,6 +73,11 @@ def test_stats():
     assert lo < m == 0.5 < hi
     d, lo, hi = paired_bootstrap_diff_ci([1] * 20, [0] * 20)
     assert d == lo == hi == 1.0
+    rng = np.random.default_rng(1)
+    x = rng.normal(size=200)
+    assert paired_permutation_p(x + 0.5, x) < 0.001
+    assert paired_permutation_p(x + rng.normal(0, 1, 200) * 0, x) == 1.0
+    assert paired_permutation_p(rng.normal(size=200), rng.normal(size=200)) > 0.01
 
 
 def test_budget_and_cache(tmp_path):
