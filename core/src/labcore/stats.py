@@ -55,6 +55,20 @@ def paired_bootstrap_diff_ci(a: ArrayLike, b: ArrayLike, n_boot: int = 2000, alp
     return bootstrap_mean_ci(d, n_boot=n_boot, alpha=alpha, seed=seed)
 
 
+def paired_permutation_p(a: ArrayLike, b: ArrayLike, n_perm: int = 5000, seed: int = 0) -> float:
+    """Two-sided sign-flip randomisation test of mean(a - b) = 0 for paired continuous outcomes
+    (e.g. per-user NDCG of two recommenders on the same users)."""
+    d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
+    d = d[np.isfinite(d)]
+    if d.size == 0 or np.all(d == 0):
+        return 1.0
+    rng = np.random.default_rng(seed)
+    obs = abs(d.mean())
+    signs = rng.choice([-1.0, 1.0], size=(n_perm, d.size))
+    null = np.abs((signs * d).mean(axis=1))
+    return float((1 + np.sum(null >= obs - 1e-15)) / (n_perm + 1))
+
+
 def mcnemar_exact(a_correct: ArrayLike, b_correct: ArrayLike) -> tuple[int, int, float]:
     """Exact McNemar test on paired binary outcomes. Returns (b, c, two-sided p) where
     b = a right & b wrong, c = a wrong & b right."""
