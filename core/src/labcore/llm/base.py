@@ -1,4 +1,8 @@
-"""Model interface and budget control."""
+"""Model interface, completion cache and a hard budget cap, shared by every LLM-using project.
+
+`item` is whatever the calling project uses to describe one task instance; only scripted mocks read
+it, and the cache uses its `item_id` attribute (if any) to keep mock replies item-specific.
+"""
 
 from __future__ import annotations
 
@@ -6,11 +10,10 @@ import hashlib
 import json
 import threading
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
-
-from ..core import Item
 
 Messages = list[dict[str, str]]
 
@@ -64,11 +67,25 @@ class Model(ABC):
 
     @abstractmethod
     def generate(self, messages: Messages, max_tokens: int, *, stop: list[str] | None = None,
-                 item: Item | None = None, context: dict[str, Any] | None = None) -> Completion:
+                 item: Any = None, context: dict[str, Any] | None = None) -> Completion:
         """Return the assistant reply to `messages`."""
 
     def close(self) -> None:  # release resources (GPU memory)
         return None
+
+
+class FunctionModel(Model):
+    """A scripted mock from a plain function (messages, item, context) -> reply text. For offline tests."""
+
+    is_mock = True
+
+    def __init__(self, fn: Callable[[Messages, Any, dict[str, Any] | None], str], name: str):
+        self.fn = fn
+        self.name = name
+
+    def generate(self, messages: Messages, max_tokens: int, *, stop: list[str] | None = None,
+                 item: Any = None, context: dict[str, Any] | None = None) -> Completion:
+        return Completion(text=self.fn(messages, item, context))
 
 
 class CachedModel(Model):
@@ -93,9 +110,11 @@ class CachedModel(Model):
         return hashlib.sha256(blob.encode()).hexdigest()
 
     def generate(self, messages: Messages, max_tokens: int, *, stop: list[str] | None = None,
-                 item: Item | None = None, context: dict[str, Any] | None = None) -> Completion:
+                 item: Any = None, context: dict[str, Any] | None = None) -> Completion:
         # scripted baselines read the item itself, so identical messages do not imply identical replies
-        k = self.key(self.name + ("|" + item.item_id if (self.is_mock and item) else ""), messages, max_tokens, stop)
+        item_id = getattr(item, "item_id", None)
+        k = self.key(self.name + ("|" + str(item_id) if (self.is_mock and item_id is not None) else ""),
+                     messages, max_tokens, stop)
         if k in self._cache:
             c = Completion(**self._cache[k])
             c.cached = True

@@ -10,7 +10,6 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from ..core import Item
 from .base import Completion, Messages, Model
 
 
@@ -38,7 +37,7 @@ class HFModel(Model):
         self.eos_ids = {e for e in eos if e is not None}
 
     def generate(self, messages: Messages, max_tokens: int, *, stop: list[str] | None = None,
-                 item: Item | None = None, context: dict[str, Any] | None = None) -> Completion:
+                 item: Any = None, context: dict[str, Any] | None = None) -> Completion:
         torch = self.torch
         t0 = time.time()
         ids = self.tok.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt").to(self.device)

@@ -13,6 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from labcore.plotting import GRID, INK, INK2, SERIES, style_axes
 
 from .agent.failure_modes import ORDER as FAILURE_ORDER  # noqa: E402
 from .core import CANARY  # noqa: E402
@@ -28,8 +29,6 @@ from .stats import (  # noqa: E402
     reliability_bins,
 )
 
-SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
-INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 VARIANTS = ["original", *PERTURBATIONS]
 
 
@@ -179,13 +178,7 @@ def pairwise(df: pd.DataFrame, mode: str, n_boot: int) -> pd.DataFrame:
 # ---------------------------------------------------------------- figures
 
 def _style(ax: Any) -> None:
-    for s in ("top", "right"):
-        ax.spines[s].set_visible(False)
-    for s in ("left", "bottom"):
-        ax.spines[s].set_color(INK2)
-    ax.tick_params(colors=INK2, labelsize=9)
-    ax.grid(axis="x", color=GRID, lw=0.8)
-    ax.set_axisbelow(True)
+    style_axes(ax, "x")
 
 
 def fig_gaps(gaps: pd.DataFrame, models: list[str], path: Path, title: str) -> None:
