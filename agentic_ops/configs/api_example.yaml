@@ -1,0 +1,9 @@
+# Example only (not run): an API model as the agent. Keys come from the environment
+# (ANTHROPIC_API_KEY / OPENAI_API_KEY / AZURE_OPENAI_*); the run stops at budget_usd.
+name: api_example
+output_dir: results/runs
+eval_seeds: [0, 200]
+conditions: [base, misleading, injection, shift]
+budget_usd: 20
+policies:
+  - {kind: llm, provider: anthropic, id: claude-haiku-5-5, price_in: 1.0, price_out: 5.0, n_episodes: 50}
