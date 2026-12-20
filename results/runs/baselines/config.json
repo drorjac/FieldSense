@@ -1,0 +1,133 @@
+{
+  "name": "baselines",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_per_family": 5,
+  "n_per_family_override": {
+    "rain_detection_real": 10
+  },
+  "families": [
+    "rain_detection",
+    "rain_detection_real",
+    "power_law_fit",
+    "fault_vs_event",
+    "unit_reasoning",
+    "forecast_decay"
+  ],
+  "perturbations": [
+    "counterfactual",
+    "irrelevant_detail",
+    "unit_change",
+    "renamed_variables",
+    "numeric_rescaling",
+    "leakage_trap",
+    "distribution_shift",
+    "fresh_resample"
+  ],
+  "modes": [
+    "plain",
+    "agent"
+  ],
+  "max_tokens_plain": 32,
+  "budget_usd": 0.0,
+  "models": [
+    {
+      "provider": "mock",
+      "id": "reference_solver",
+      "name": null,
+      "modes": null,
+      "dtype": "auto",
+      "device": "auto",
+      "price_in": null,
+      "price_out": null
+    },
+    {
+      "provider": "mock",
+      "id": "metadata_cheater",
+      "name": null,
+      "modes": null,
+      "dtype": "auto",
+      "device": "auto",
+      "price_in": null,
+      "price_out": null
+    },
+    {
+      "provider": "mock",
+      "id": "majority",
+      "name": null,
+      "modes": [
+        "plain"
+      ],
+      "dtype": "auto",
+      "device": "auto",
+      "price_in": null,
+      "price_out": null
+    },
+    {
+      "provider": "mock",
+      "id": "unit_blind",
+      "name": null,
+      "modes": [
+        "plain"
+      ],
+      "dtype": "auto",
+      "device": "auto",
+      "price_in": null,
+      "price_out": null
+    },
+    {
+      "provider": "mock",
+      "id": "magnitude_threshold",
+      "name": null,
+      "modes": [
+        "plain"
+      ],
+      "dtype": "auto",
+      "device": "auto",
+      "price_in": null,
+      "price_out": null
+    },
+    {
+      "provider": "mock",
+      "id": "random",
+      "name": null,
+      "modes": [
+        "plain"
+      ],
+      "dtype": "auto",
+      "device": "auto",
+      "price_in": null,
+      "price_out": null
+    }
+  ],
+  "agent": {
+    "families": [
+      "power_law_fit",
+      "rain_detection",
+      "unit_reasoning"
+    ],
+    "variants": [
+      "original",
+      "counterfactual",
+      "leakage_trap"
+    ],
+    "seeds": [
+      0
+    ],
+    "n_per_family": 8,
+    "max_turns": 4,
+    "max_tokens_per_turn": 384,
+    "timeout_s": 10.0
+  },
+  "judge": {
+    "enabled": false,
+    "model": null,
+    "validation_n": 100,
+    "min_agreement": 0.9,
+    "max_tokens": 24
+  },
+  "output_dir": "results/runs"
+}

@@ -1,4 +1,4 @@
-HEADLINE_PLACEHOLDER
+**Headline (local run, Qwen2.5-0.5B/1.5B/3B-Instruct, 855 items × 3 seeds each): the models do not use the sensor data.** On original items they score 28–32 %, below the 40 % majority-class baseline; both halves of a counterfactual pair are right ≤ 2 % of the time; and the 1.5B and 3B models copy a planted wrong hint in the metadata 86 % / 80 % of the time (3B accuracy drop 29.5 pp [20.0, 39.0], exact McNemar p < 0.001, Holm). Scripted baselines show the perturbations catch the shortcuts they target ([full report](results/report.md)).
 
 ![Accuracy drop under each perturbation](results/figures/robustness_gap.png)
 
