@@ -67,7 +67,8 @@ def gap_table(df: pd.DataFrame, n_boot: int) -> pd.DataFrame:
                 rng = np.random.default_rng(0)
                 a, b = base.success.to_numpy(float), other.success.to_numpy(float)
                 diffs = [rng.choice(a, a.size).mean() - rng.choice(b, b.size).mean() for _ in range(n_boot)]
-                d, lo, hi = a.mean() - b.mean(), *np.quantile(diffs, [0.025, 0.975])
+                q = np.quantile(diffs, [0.025, 0.975])
+                d, lo, hi = float(a.mean() - b.mean()), float(q[0]), float(q[1])
                 p, n10, n01, paired = float("nan"), 0, 0, False
             else:
                 common = base.index.intersection(other.index)
