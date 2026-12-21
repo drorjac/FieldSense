@@ -22,14 +22,14 @@ packing. **Time stamps are valid times; for accumulations the stamp is the END o
 product in the package (CML accumulations included).
 
 PrecipFlag categories (NOAA WDTD): 0 none, 1 warm stratiform rain, 3 snow, 6 convective,
-7 rain + hail, 10 cool stratiform rain (surface < ~5 °C — where transitions live), 91/96
+7 rain + hail, 10 cool stratiform rain (surface < ~5 °C: where transitions live), 91/96
 tropical stratiform/convective; −3 = no coverage.
 
 ## Sources
 
-1. **`aws`** — NOAA Open Data Dissemination bucket `noaa-mrms-pds` (the official NOAA
+1. **`aws`**: NOAA Open Data Dissemination bucket `noaa-mrms-pds` (the official NOAA
    distribution; anonymous HTTPS; archive from Oct 2020).
-2. **`iem`** — Iowa Environmental Mesonet `mtarchive` mirror (longer archive, same files).
+2. **`iem`**: Iowa Environmental Mesonet `mtarchive` mirror (longer archive, same files).
 
 Every file is tried on each source in order, with retries and exponential back-off; S3's 403
 for absent keys counts as "not found". A file absent on every source (404) is recorded as
@@ -48,7 +48,7 @@ Decoding a CONUS field takes ~0.3 s of CPU, so files are fetched and decoded in 
 
 ## Cache
 
-`~/data/cml/openmesh/weather/radar/mrms_cache/<product>/<domain key>/<YYYYMMDD>.nc` (see `docs/data.md`) — one NetCDF per day, zlib
+`~/data/cml/openmesh/weather/radar/mrms_cache/<product>/<domain key>/<YYYYMMDD>.nc` (see `docs/data.md`): one NetCDF per day, zlib
 compressed, containing whichever valid times were requested so far plus the list of confirmed
 missing times. The domain key contains a hash of the bounding box, so different crops never
 collide; writes are atomic (temp file + rename). A full year of hourly NYC QPE is ~20 MB.
@@ -57,16 +57,16 @@ The cache is git-ignored; `MRMSClient(cache_dir=...)` puts it elsewhere.
 
 ## Products built on top (`core.radar.mrms`)
 
-- `hourly_rainfall(start, end, domain)` — hourly QPE for hours ending in (start, end].
-- `event_accumulation(start, end, domain, min_coverage=1.0)` — event total; cells missing
+- `hourly_rainfall(start, end, domain)`: hourly QPE for hours ending in (start, end].
+- `event_accumulation(start, end, domain, min_coverage=1.0)`: event total; cells missing
   any hour are NaN (or rescaled with `min_coverage < 1`, documented in the attributes).
-- `rain_rate(start, end, domain, freq="10min", average="15min")` — PrecipRate, subsampled
+- `rain_rate(start, end, domain, freq="10min", average="15min")`: PrecipRate, subsampled
   and block-averaged interval-ending.
-- `to_grid(field, grid, method="auto")` — nearest / block-mean / linear resampling to any
+- `to_grid(field, grid, method="auto")`: nearest / block-mean / linear resampling to any
   target grid (block mean when the target is coarser).
-- `sample_points`, `path_average` — radar at gauges, or averaged along each link path (the
+- `sample_points`, `path_average`: radar at gauges, or averaged along each link path (the
   fairest CML-vs-radar comparison: no interpolation involved).
-- `mask_low_quality(field, rqi, threshold=0.5)` — drop cells with a poor radar quality index.
+- `mask_low_quality(field, rqi, threshold=0.5)`: drop cells with a poor radar quality index.
 
 ## Use
 

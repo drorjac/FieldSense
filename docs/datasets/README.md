@@ -3,7 +3,7 @@
 The open datasets FieldSense works with. **No data is stored in git**: this
 folder holds documentation only: one subfolder per dataset with its README (and, for
 OpenMRG, the publisher's reader scripts; for OpenMesh, two interactive network maps). Input files live in the shared data store
-`~/data/cml/` (or a local override in `data/local/`) — see
+`~/data/cml/` (or a local override in `data/local/`): see
 [`docs/data.md`](../data.md) for every file FieldSense reads and what it is.
 
 ## Two ways to get the data

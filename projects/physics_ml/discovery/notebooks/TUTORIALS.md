@@ -2,7 +2,7 @@
 
 Tutorial notebooks for the physics-informed machine-learning tools this
 project builds on. They are reference material, not the project's own
-experiment — that is `hybrid_retrieval.ipynb` in this folder.
+experiment: that is `hybrid_retrieval.ipynb` in this folder.
 
 ## Notebooks
 
@@ -38,7 +38,7 @@ method on a FieldSense quantity where the right answer is known.
 ---
 
 The N-body pipeline and the PINN-vs-network comparison are not part of this
-repository — they are classical-physics demonstrations with no FieldSense
+repository: they are classical-physics demonstrations with no FieldSense
 counterpart. The two tutorials that remain teach methods this
 project runs on real data: see `src/discover_itu.py` (PySR) and
 `src/discover_advection.py` (SINDy).

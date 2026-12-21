@@ -1,4 +1,4 @@
-# Spatial Interpolation — Rainfall Nowcasting from CML Networks
+# Spatial Interpolation: Rainfall Nowcasting from CML Networks
 
 ## Overview
 
@@ -10,16 +10,16 @@ project targets the less settled problem of short-term *nowcasting*
 
 The work is framed as a two-stage spatiotemporal learning problem:
 
-1. **Estimation** — a recurrent network maps raw CML attenuation to per-link
+1. **Estimation**: a recurrent network maps raw CML attenuation to per-link
    rain rates, which are interpolated onto a regular grid.
-2. **Dynamics** — a downstream dynamical model propagates the resulting
+2. **Dynamics**: a downstream dynamical model propagates the resulting
    CML-derived rain fields forward in time.
 
 A central proposition is a **CML self-supervised** forecasting objective: the
 Stage-2 model is trained against future CML-derived fields with no external rain
 reference, preserving the opportunistic-sensing premise end to end. Three
-families of dynamical models are benchmarked on equal footing — Transformer,
-POD-SINDy, and a Mamba-style state-space model — across single-step and
+families of dynamical models are benchmarked on equal footing: Transformer,
+POD-SINDy, and a Mamba-style state-space model: across single-step and
 multi-horizon settings, evaluated both point-to-pixel against gauges and
 grid-to-grid against radar.
 
@@ -29,7 +29,7 @@ grid-to-grid against radar.
 spatial_interpolation/
 ├── notebooks/
 │   ├── nowcasting.ipynb                # the pipeline from src/, faithful vs corrected (concise)
-│   └── advanced_models_colab_v2.ipynb  # Main working notebook — source of truth for all results
+│   └── advanced_models_colab_v2.ipynb  # Main working notebook: source of truth for all results
 ├── src/
 │   ├── config.py                       # NowcastConfig: splits, budgets, faithful/corrected
 │   ├── data.py                         # radar, gauges, links, per-link rain on one 15-min axis
