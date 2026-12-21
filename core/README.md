@@ -1,4 +1,4 @@
-# core — shared code
+# core: shared code
 
 Code that **more than one project imports**. Nothing else belongs here.
 
@@ -257,7 +257,7 @@ for both polarizations, 1–1000 GHz, interpolated the way the recommendation
 prescribes (log-log in `k`, semi-log in `alpha`).
 
 Imported by `projects/simulation/regimes/`, `projects/maps/archive_pipeline/` and
-`projects/physics_ml/discovery/` — which used to carry its own copy of Table 5 with a
+`projects/physics_ml/discovery/`: which used to carry its own copy of Table 5 with a
 different interpolation, and now re-exports from here.
 
 Anything new should import the table from here rather than paste it.

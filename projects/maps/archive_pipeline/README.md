@@ -1,4 +1,4 @@
-# OpenSense Pipeline — from raw CML data to merged rainfall maps
+# OpenSense Pipeline: from raw CML data to merged rainfall maps
 
 > **Frozen.** This was FieldSense's first end-to-end version; [`maps/multisensor`](../multisensor/),
 > [`maps/radar_adjustment`](../radar_adjustment/) and [`maps/nyc`](../nyc/) supersede it. Its
@@ -99,7 +99,7 @@ out = rt.retrieve_dataset(cml, rt.RetrievalConfig.for_interval(10, waa_model="pa
 There are **two tiers of data acquisition**, and which you want depends on
 whether you are exercising the code or doing the science.
 
-### Example subsets — seconds, ~57 MB
+### Example subsets: seconds, ~57 MB
 
 The curated subsets the OpenSense community publishes. Already on the
 OpenSense-1.0 convention, so no retrieval chain is needed to look at them.
@@ -128,7 +128,7 @@ its structure, the traps in its files, and first plots with `poligrain`.
 | `openmesh` | `1d`, `1w`, `20d` | cml, pws, asos *(20d only)* |
 | `ams_pws` | `full_period` | pws, gauge |
 
-### Full records — 8.4 GB, the actual experiments
+### Full records: 8.4 GB, the actual experiments
 
 ```bash
 .venv/bin/python -m core.opensense.fetch --list        # look, don't fetch
@@ -142,7 +142,7 @@ skipped, so re-running costs nothing.
 ### Choosing where the pipeline reads from
 
 ```bash
-# the full archives already on disk — never touches the network
+# the full archives already on disk: never touches the network
 .venv/bin/python projects/maps/archive_pipeline/src/run_pipeline.py --source raw --offline
 
 # the small subsets instead; downloads ~57 MB on first use, then cached
@@ -150,7 +150,7 @@ skipped, so re-running costs nothing.
 ```
 
 `--source raw` (the default) reads the extracted Zenodo archives.
-`--source example` runs the identical pipeline on the curated subsets — same
+`--source example` runs the identical pipeline on the curated subsets: same
 retrieval chain, same merge methods, same figures. `--offline` refuses to
 download anything and fails with the command to run instead, so a machine that
 already has the data never re-fetches it.
@@ -174,8 +174,8 @@ from the curated events and would otherwise overwrite them.
 Time labels: OpenRainER's 15-minute radar and gauge accumulations are stamped at the
 interval end; every convention and file location is in [`docs/data.md`](../../../docs/data.md).
 
-The two have **opposite sensor balances** — OpenMRG is link-rich and
-gauge-poor, OpenRainER the reverse — which is exactly why running both is
+The two have **opposite sensor balances**: OpenMRG is link-rich and
+gauge-poor, OpenRainER the reverse: which is exactly why running both is
 worth the effort.
 
 Neither ships rainfall. Both ship raw transmitted and received power, so the
@@ -208,7 +208,7 @@ three were found while consolidating the code, and each now has a test in
 
 **Radar was being scaled twice.** OpenMRG stores pseudo-dBZ with
 `scale_factor=0.4`, `add_offset=-30`, and the dataset readme documents the
-transform — but xarray applies it automatically on read. Applying it again
+transform: but xarray applies it automatically on read. Applying it again
 drove the radar field to a flat 0.0 mm/h while gauges read 24 mm/h. The file
 also carries its own Z-R coefficients (`zr_b = 1.5`, not the textbook 1.6),
 now preferred over the default.
@@ -216,13 +216,13 @@ now preferred over the default.
 **Units differ between every source, and are sometimes undeclared.**
 OpenRainER's raw files declare `length` in metres and `frequency` in MHz;
 OpenMRG's use km and GHz. Feeding metres into `k·L` and MHz into the ITU-R
-table retrieves exactly zero rain everywhere — no error, no warning. Worse,
+table retrieves exactly zero rain everywhere: no error, no warning. Worse,
 the *example subsets* ship MHz with **no units attribute at all**, and
 polarization is spelled `Vertical`, `vertical` or `v` depending on the file.
 
 `core/opensense/conventions.py` holds the full table of who disagrees with whom, reads the
-declared units where present, and falls back on magnitude where absent —
-nothing terrestrial transmits at 7,456 GHz, so that value is MHz.
+declared units where present, and falls back on magnitude where absent.
+Nothing terrestrial transmits at 7,456 GHz, so that value is MHz.
 
 **Per-sublink metadata was matched to the wrong sublink.** The OpenSense
 files store `frequency` and `polarization` as `(sublink_id, cml_id)` and the
@@ -283,7 +283,7 @@ for this network: a 2 km link at 23 GHz develops only ~2.7 dB of rain
 attenuation at 10 mm/h, so subtracting 2.3 dB removes most of the signal.
 
 Correlation is flat at 0.75–0.80 across the entire range. **These knobs move
-magnitude, never skill** — which is why the merge comparison downstream is
+magnitude, never skill**: which is why the merge comparison downstream is
 robust to them.
 
 ## Checking the retrieval against OpenSense's own
@@ -510,8 +510,8 @@ floor (see *Traps*), and `retrieve_improved` applies it.
 ## Radar against CML maps, through precipitation events
 
 Both sensors claim the same field and disagree. `src/compare_radar_cml.py`
-puts them on the **same grid** — radar as published, CML interpolated onto it
-line-aware — across eight events, three datasets and two precipitation phases.
+puts them on the **same grid**: radar as published, CML interpolated onto it
+line-aware: across eight events, three datasets and two precipitation phases.
 
 ```bash
 .venv/bin/python projects/maps/archive_pipeline/src/compare_radar_cml.py --all
@@ -535,7 +535,7 @@ fault, and the control separates them.
 
 ### Europe: moderate agreement, unstable magnitude
 
-Per-timestep spatial correlation runs 0.11 to 0.54 — two instruments
+Per-timestep spatial correlation runs 0.11 to 0.54: two instruments
 measuring the same rain, concurring on a quarter to a half of the spatial
 variance. The accumulation ratio swings 0.62 to 1.79 with no consistent sign,
 which is the same conclusion the wet-antenna sweep reaches from the other
@@ -547,7 +547,7 @@ network correlates **+0.90** with co-located gauges on 26 September (it read
 same links agree with the radar at +0.42. On that day the disagreement with
 radar is mostly the radar's.
 
-Agreement generally falls with distance from the link network — 25 August
+Agreement generally falls with distance from the link network: 25 August
 runs 0.91 at 0–2 km down to 0.68 beyond 10 km, and 17 June goes negative.
 Torslanda inverts it, 0.43 rising to 0.61, and the reason matters more than
 the number: it is the convective case, one cell over a mostly dry domain, so
@@ -558,7 +558,7 @@ it is a standing hazard for any correlation computed over a mostly-dry field.
 ### New York: the retrieval works, the radar reference does not
 
 The NYC events use an **RSL-only** retrieval, because OpenMesh publishes no
-transmitted power. Against radar they look like a total failure — correlation
+transmitted power. Against radar they look like a total failure: correlation
 0.08, 0.08, −0.05, −0.07, indistinguishable from zero.
 
 The control says otherwise. On the two rain days the same retrieval correlates
@@ -570,7 +570,7 @@ resolve a link network spanning ~20 km of it.
 ### In snow, the CML signal carries no precipitation information
 
 This is the part worth stating plainly. On the snow and mixed days the
-retrieval correlates with **nothing** — not radar (−0.05, −0.07) and not the
+retrieval correlates with **nothing**: not radar (−0.05, −0.07) and not the
 point sensors (−0.00, −0.05). Against the same control that gives +0.53 in
 rain.
 
@@ -582,10 +582,10 @@ Two things are going on and this data cannot separate them:
   is an attenuation proxy wearing the wrong units, which is why
   `ingest_openmesh.PHASE_NOTE` says so on every dataset it writes.
 - **The reference is also wrong.** Tipping-bucket PWS do not measure snow
-  reliably — the 19 January event yields only **2 usable gauge pairs** out of
+  reliably: the 19 January event yields only **2 usable gauge pairs** out of
   37 stations, because the rest report nothing while it snows.
 
-The accumulation ratio does flip direction — 0.15–0.67 on rain days against
+The accumulation ratio does flip direction: 0.15–0.67 on rain days against
 1.77 on the snow day, CML reading *higher* than radar in snow, which is what
 wet snow on a radome would do. It is a suggestive direction, not a result,
 and with correlation at zero it should not be treated as one.
@@ -600,7 +600,7 @@ quantization of the reported RSL. Inverting the power law there divides by
 median across three bands with one like that returns the noise.
 
 `ingest_openmesh` now selects, per link, the most sensitive band that
-develops at least 0.6 dB at 5 mm/h — twice the quantization step. That leaves
+develops at least 0.6 dB at 5 mm/h: twice the quantization step. That leaves
 **28 of 75 links usable**, almost all V-band (58–69 GHz) with a few at 24 GHz,
 and drops the peak retrieval from 178 to 45 mm/h. Two thirds of this network
 cannot measure rain at all, which is a property of the network rather than a
@@ -611,18 +611,18 @@ shortcoming of the method.
 ## Why a synthetic stage
 
 Merge methods cannot be honestly ranked on real data. There is no true
-rainfall field — only other sensors, each with its own error. Scoring against
+rainfall field: only other sensors, each with its own error. Scoring against
 gauges compares a field to ten points (OpenMRG), says nothing about the space
 between them, and is circular whenever the gauges were an input.
 
 So the methods are scored first where truth is exact:
 
-- **rainfall** — synthetic, from `projects/simulation/regimes`: stratiform,
+- **rainfall**: synthetic, from `projects/simulation/regimes`: stratiform,
   convective and frontal regimes, rescaled to the mesoscale domain the radar
   actually covers.
-- **sampling** — real: the actual OpenMRG link endpoints, lengths,
+- **sampling** (real): the actual OpenMRG link endpoints, lengths,
   frequencies and polarizations, and the actual radar grid.
-- **degradation** — physical: CMLs get the ITU-R forward model and back
+- **degradation** (physical): CMLs get the ITU-R forward model and back
   (so path-averaging bias survives), radar gets beam smoothing, a
   range-dependent multiplicative bias and multiplicative noise.
 
@@ -634,7 +634,7 @@ with the bias worsening by range.
 
 ## Results
 
-### Synthetic truth — the ranking
+### Synthetic truth: the ranking
 
 Field RMSE (mm/h), averaged over 3 field realizations. "⚠" marks methods
 producing physically impossible rates (> 300 mm/h).
@@ -654,12 +654,12 @@ beats CML-only by more. **Additive difference IDW** is the method to reach for:
 top-two on two of three regimes, never worst, never unstable.
 
 **Multiplicative merging is a coin flip.** Best of all methods on the frontal
-band (4.10), catastrophic on convective cells — RMSE 41,022 mm/h with 8.6% of
+band (4.10), catastrophic on convective cells: RMSE 41,022 mm/h with 8.6% of
 pixels physically impossible. It divides by the radar field, so one near-zero
 radar pixel under a raining link sends the estimate to five figures. The
 artifacts are visible as dark blotches in its panel of `openmrg_2_maps.png`.
 
-### Real data — it depends on which sensor is weaker
+### Real data: it depends on which sensor is weaker
 
 Scored against held-out gauges, pooled over the 20 wettest timesteps:
 
@@ -784,7 +784,7 @@ merge.
 | file | what it shows |
 |---|---|
 | `benchmark_ranking.png` | the synthetic ranking, per regime |
-| `*_1_sensors.png` | the three sensor geometries — grid, lines, points |
+| `*_1_sensors.png` | the three sensor geometries: grid, lines, points |
 | `*_2_maps.png` | one rainfall map per method |
 | `*_3_gauge_validation.png` | each method against held-out gauges |
 | `*_4_coverage.png` | RMSE by gauge distance to the link network |
