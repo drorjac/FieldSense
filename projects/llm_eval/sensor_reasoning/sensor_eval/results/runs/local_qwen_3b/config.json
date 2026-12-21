@@ -1,0 +1,105 @@
+{
+  "name": "local_qwen_3b",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_per_family": 5,
+  "n_per_family_override": {
+    "rain_detection_real": 10
+  },
+  "families": [
+    "rain_detection",
+    "rain_detection_real",
+    "power_law_fit",
+    "fault_vs_event",
+    "unit_reasoning",
+    "forecast_decay"
+  ],
+  "perturbations": [
+    "counterfactual",
+    "irrelevant_detail",
+    "unit_change",
+    "renamed_variables",
+    "numeric_rescaling",
+    "leakage_trap",
+    "distribution_shift",
+    "fresh_resample"
+  ],
+  "modes": [
+    "plain",
+    "agent"
+  ],
+  "max_tokens_plain": 32,
+  "budget_usd": 20.0,
+  "models": [
+    {
+      "provider": "hf",
+      "id": "Qwen/Qwen2.5-3B-Instruct",
+      "name": null,
+      "modes": null,
+      "dtype": "float16",
+      "device": "auto",
+      "price_in": null,
+      "price_out": null
+    },
+    {
+      "provider": "hf",
+      "id": "Qwen/Qwen2.5-1.5B-Instruct",
+      "name": null,
+      "modes": null,
+      "dtype": "float32",
+      "device": "auto",
+      "price_in": null,
+      "price_out": null
+    },
+    {
+      "provider": "hf",
+      "id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "name": null,
+      "modes": [
+        "plain"
+      ],
+      "dtype": "float32",
+      "device": "auto",
+      "price_in": null,
+      "price_out": null
+    }
+  ],
+  "agent": {
+    "families": [
+      "power_law_fit",
+      "rain_detection"
+    ],
+    "variants": [
+      "original",
+      "counterfactual",
+      "leakage_trap"
+    ],
+    "seeds": [
+      0
+    ],
+    "n_per_family": 4,
+    "max_turns": 3,
+    "max_tokens_per_turn": 256,
+    "timeout_s": 10.0
+  },
+  "judge": {
+    "enabled": true,
+    "model": {
+      "provider": "hf",
+      "id": "Qwen/Qwen2.5-3B-Instruct",
+      "name": null,
+      "modes": null,
+      "dtype": "float16",
+      "device": "auto",
+      "price_in": null,
+      "price_out": null
+    },
+    "validation_n": 100,
+    "min_agreement": 0.9,
+    "max_tokens": 24
+  },
+  "output_dir": "results/runs"
+}

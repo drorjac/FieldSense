@@ -1,0 +1,72 @@
+{
+  "run": "local_qwen_3b",
+  "git_sha": "ca3a449",
+  "python": "3.12.9",
+  "platform": "macOS-13.4-arm64-arm-64bit",
+  "n_items": 855,
+  "models": {
+    "hf/Qwen2.5-3B-Instruct": {
+      "spec": {
+        "provider": "hf",
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "name": null,
+        "modes": null,
+        "dtype": "float16",
+        "device": "auto",
+        "price_in": null,
+        "price_out": null
+      },
+      "modes": {
+        "plain": {
+          "n_run": 855,
+          "seconds": 5620.2
+        },
+        "agent": {
+          "n_run": 24,
+          "seconds": 225.2
+        }
+      }
+    }
+  },
+  "budget_cap_usd": 20.0,
+  "stopped_by_budget": false,
+  "spent_usd_total": 0.0,
+  "seconds": 5846.0,
+  "history": [
+    {
+      "run": "local_qwen_3b",
+      "git_sha": "ca3a449",
+      "python": "3.12.9",
+      "platform": "macOS-13.4-arm64-arm-64bit",
+      "n_items": 855,
+      "models": {
+        "hf/Qwen2.5-3B-Instruct": {
+          "spec": {
+            "provider": "hf",
+            "id": "Qwen/Qwen2.5-3B-Instruct",
+            "name": null,
+            "modes": null,
+            "dtype": "float16",
+            "device": "auto",
+            "price_in": null,
+            "price_out": null
+          },
+          "modes": {
+            "plain": {
+              "n_run": 855,
+              "seconds": 5620.2
+            },
+            "agent": {
+              "n_run": 24,
+              "seconds": 225.2
+            }
+          }
+        }
+      },
+      "budget_cap_usd": 20.0,
+      "stopped_by_budget": false,
+      "spent_usd_total": 0.0,
+      "seconds": 5846.0
+    }
+  ]
+}
