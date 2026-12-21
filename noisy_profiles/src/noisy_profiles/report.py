@@ -40,6 +40,14 @@ def models_in(df: pd.DataFrame) -> list[str]:
     return [m for m in MODEL_ORDER if m in present] + sorted(present - set(MODEL_ORDER))
 
 
+def records_file(run_dir: Path, name: str) -> Path | None:
+    """`<name>.jsonl`, or the gzipped copy that is committed for large runs (pandas reads both)."""
+    for p in (run_dir / f"{name}.jsonl", run_dir / f"{name}.jsonl.gz"):
+        if p.exists():
+            return p
+    return None
+
+
 def fig_main(df: pd.DataFrame, path: Path, n_boot: int) -> None:
     clean = df[df.corruption == "clean"]
     fams = list(dict.fromkeys(clean.dataset.map(family)))
@@ -60,7 +68,7 @@ def fig_main(df: pd.DataFrame, path: Path, n_boot: int) -> None:
     ax.set_xlabel("NDCG@10 on the test window (mean over users, 95% bootstrap CI)", color=INK2)
     ax.set_title("Ranking quality, clean data", loc="left", color=INK)
     style_axes(ax, "x")
-    ax.legend(frameon=False, fontsize=9, loc="lower right")
+    ax.legend(frameon=False, fontsize=9, loc="center")  # the middle of the axis is empty for both datasets
     savefig(fig, path)
 
 
@@ -68,11 +76,12 @@ def fig_robustness(rob: pd.DataFrame, path: Path) -> None:
     if rob.empty:
         return
     fams = list(dict.fromkeys(rob.family))
-    fig, axes = plt.subplots(1, len(fams), figsize=(5.2 * len(fams), 0.36 * rob.model.nunique() + 1.8), squeeze=False)
+    fig, axes = plt.subplots(1, len(fams), figsize=(4.4 * len(fams) + 1.6, 0.36 * rob.model.nunique() + 1.8),
+                             squeeze=False, sharey=True)
     corrs = list(dict.fromkeys(rob.corruption))
+    models = [m for m in MODEL_ORDER if m in set(rob.model)]  # one shared row order for both panels
     for ax, fam in zip(axes[0], fams, strict=True):
         sub = rob[rob.family == fam]
-        models = [m for m in MODEL_ORDER if m in set(sub.model)]
         for ci, c in enumerate(corrs):
             s = sub[sub.corruption == c].set_index("model")
             ys = [mi + (ci - (len(corrs) - 1) / 2) * 0.22 for mi, m in enumerate(models) if m in s.index]
@@ -81,12 +90,12 @@ def fig_robustness(rob: pd.DataFrame, path: Path) -> None:
             hi = [100 * (s.loc[m, "rel_hi"] - s.loc[m, "rel_drop"]) for m in models if m in s.index]
             ax.errorbar(xs, ys, xerr=[lo, hi], fmt="o", color=SERIES[ci], ms=5, lw=1.6, mec="white", label=c)
         ax.axvline(0, color=INK2, lw=0.8)
-        ax.set_yticks(range(len(models)), models)
-        ax.invert_yaxis()
         ax.set_title(fam, loc="left", color=INK, fontsize=10)
         ax.set_xlabel("NDCG@10 drop vs clean, % of clean (paired by user)", color=INK2, fontsize=8)
         style_axes(ax, "x")
-    axes[0][0].legend(frameon=False, fontsize=8)
+    axes[0][0].set_yticks(range(len(models)), models)
+    axes[0][0].invert_yaxis()
+    axes[0][-1].legend(frameon=False, fontsize=8, loc="lower right")
     fig.suptitle("Robustness to noisy and fake training events", x=0.02, ha="left", color=INK)
     savefig(fig, path)
 
@@ -94,6 +103,8 @@ def fig_robustness(rob: pd.DataFrame, path: Path) -> None:
 def fig_profiles(prof: pd.DataFrame, path: Path, n_boot: int) -> None:
     if prof.empty:
         return
+    first = sorted(prof.dataset.unique())[0]
+    prof = prof[prof.dataset == first]  # same users across corruptions
     corrs = list(dict.fromkeys(prof.corruption))
     fig, ax = plt.subplots(figsize=(7, 3.6))
     for ci, c in enumerate(corrs):
@@ -105,7 +116,7 @@ def fig_profiles(prof: pd.DataFrame, path: Path, n_boot: int) -> None:
                         label=c if wi == 0 else None)
     ax.set_xticks(range(len(WEIGHTINGS)), [w.replace("_", "+") for w in WEIGHTINGS])
     ax.set_ylabel("cosine(profile topic mix, true preference)", color=INK2, fontsize=8)
-    ax.set_title("Profile recovery (synthetic, ground truth known)", loc="left", color=INK)
+    ax.set_title(f"Profile recovery ({first}, ground truth known)", loc="left", color=INK)
     style_axes(ax, "y")
     ax.legend(frameon=False, fontsize=8)
     savefig(fig, path)
@@ -170,8 +181,8 @@ def fmt_p(p: float) -> str:
 
 
 def build_report(run_dirs: list[Path], out: Path, n_boot: int = 2000) -> dict[str, Any]:
-    df = pd.concat([pd.read_json(d / "users.jsonl", lines=True) for d in run_dirs], ignore_index=True)
-    profs = [d / "profiles.jsonl" for d in run_dirs if (d / "profiles.jsonl").exists()]
+    df = pd.concat([pd.read_json(records_file(d, "users"), lines=True) for d in run_dirs], ignore_index=True)
+    profs = [p for d in run_dirs if (p := records_file(d, "profiles")) is not None]
     prof = pd.concat([pd.read_json(p, lines=True) for p in profs], ignore_index=True) if profs else pd.DataFrame()
     metas = [json.loads(p.read_text()) for d in run_dirs for p in sorted((d / "meta").glob("*/run_meta.json"))]
     figs = out / "figures"
@@ -183,7 +194,7 @@ def build_report(run_dirs: list[Path], out: Path, n_boot: int = 2000) -> dict[st
     pw = pairwise(df, "pop", n_boot)
 
     L = ["# noisy_profiles results", "",
-         "All numbers come from `results/runs/*/users.jsonl` (one record per test user, model, dataset and "
+         "All numbers come from `results/runs/*/users.jsonl[.gz]` (one record per test user, model, dataset and "
          "corruption). 95 % percentile bootstrap CIs over users. Regenerate with `make report`.", "",
          "![ndcg](figures/ndcg_clean.png)", "", "## What was run", "",
          "| dataset | corruption | test users | val users | t_val (day) | t_test (day) | hybrid λ | SASRec fit s |",
@@ -225,12 +236,23 @@ def build_report(run_dirs: list[Path], out: Path, n_boot: int = 2000) -> dict[st
         L += ["", "## Profile recovery (synthetic only)", "", "![profiles](figures/profile_recovery.png)", "",
               "Cosine between each profile's topic mix and the user's true topic preference at the test cut-off; "
               "mean over test users with history.", "",
-              "| corruption | users | " + " | ".join(WEIGHTINGS) + " | top-topic accuracy (uniform → robust) |",
-              "|---|---|" + "---|" * len(WEIGHTINGS) + "---|"]
-        for c, g in prof.groupby("corruption", sort=False):
+              "| dataset | corruption | users | " + " | ".join(WEIGHTINGS) + " | top-topic accuracy (uniform → robust) |",
+              "|---|---|---|" + "---|" * len(WEIGHTINGS) + "---|"]
+        for (dsn, c), g in prof.groupby(["dataset", "corruption"], sort=False):
             cells = [ci_str(g[f"cos_{w}"], n_boot, digits=3) for w in WEIGHTINGS]
-            L.append(f"| {c} | {len(g)} | " + " | ".join(cells) +
+            L.append(f"| {dsn} | {c} | {len(g)} | " + " | ".join(cells) +
                      f" | {g['top1_uniform'].mean():.3f} → {g['top1_robust'].mean():.3f} |")
+        base_p = prof[prof.corruption == "clean"]
+        if not base_p.empty:
+            L += ["", "Paired difference vs `uniform` on clean data (same users, all synthetic seeds):", "",
+                  "| weighting | cosine diff [95% CI] | p (Holm) |", "|---|---|---|"]
+            rows = []
+            for w in WEIGHTINGS[1:]:
+                a, b = base_p[f"cos_{w}"].to_numpy(float), base_p["cos_uniform"].to_numpy(float)
+                d, lo, hi = paired_bootstrap_diff_ci(a, b, n_boot=n_boot)
+                rows.append((w, d, lo, hi, paired_permutation_p(a, b)))
+            for (w, d, lo, hi, _), ph in zip(rows, holm([r[4] for r in rows]), strict=True):
+                L.append(f"| {w} | {d:+.4f} [{lo:+.4f}, {hi:+.4f}] | {fmt_p(ph)} |")
     if not rob.empty:
         L += ["", "## Robustness to noisy and fake training events", "", "![robustness](figures/robustness.png)", "",
               "Models are retrained on corrupted data and scored on the same genuine test users. Drop = clean − corrupted "

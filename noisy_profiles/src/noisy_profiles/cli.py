@@ -64,9 +64,9 @@ def cmd_eval(a: argparse.Namespace) -> None:
 
 
 def cmd_report(a: argparse.Namespace) -> None:
-    from .report import build_report
+    from .report import build_report, records_file
 
-    runs = [Path(r) for r in a.runs if (Path(r) / "users.jsonl").exists()]
+    runs = [Path(r) for r in a.runs if records_file(Path(r), "users") is not None]
     if not runs:
         raise SystemExit("no users.jsonl in the given run folders")
     build_report(runs, Path(a.out), n_boot=a.n_boot)
