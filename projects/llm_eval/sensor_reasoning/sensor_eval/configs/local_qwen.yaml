@@ -1,4 +1,4 @@
-# Overnight run with small open models via Hugging Face (no API key needed), Apple M2 / MPS.
+# Local run with small open models via Hugging Face (no API key needed), Apple M2 / MPS.
 # Sized for ~5 h on a shared machine. Qwen2.5-1.5B overflows in float16 on MPS (outputs "!!!!"),
 # so it runs in float32. Run as two processes (see scripts/run_local_models.sh): the suite is
 # deterministic, so both runs contain identical items and the report merges them.
