@@ -18,3 +18,6 @@ sensor_eval/results/runs/ci/
 # downloaded third-party data (never committed; see each project's download script)
 **/data/raw/
 **/checkpoints/
+
+# noisy_profiles: the large raw per-user records are committed gzipped only
+noisy_profiles/results/runs/main/*.jsonl
