@@ -1,0 +1,29 @@
+# Overnight run with small open models via Hugging Face (no API key needed), Apple M2 / MPS.
+# Sized for ~5 h on a shared machine. Qwen2.5-1.5B overflows in float16 on MPS (outputs "!!!!"),
+# so it runs in float32. Run as two processes (see scripts/run_overnight.sh): the suite is
+# deterministic, so both runs contain identical items and the report merges them.
+name: local_qwen
+seeds: [0, 1, 2]
+n_per_family: 5
+n_per_family_override: {rain_detection_real: 10}
+modes: [plain, agent]
+max_tokens_plain: 32
+budget_usd: 20.0
+agent:
+  families: [power_law_fit, rain_detection]
+  variants: [original, counterfactual, leakage_trap]
+  seeds: [0]
+  n_per_family: 4
+  max_turns: 3
+  max_tokens_per_turn: 256
+  timeout_s: 10
+models:
+  - {provider: hf, id: Qwen/Qwen2.5-3B-Instruct, dtype: float16}
+  - {provider: hf, id: Qwen/Qwen2.5-1.5B-Instruct, dtype: float32}
+  - {provider: hf, id: Qwen/Qwen2.5-0.5B-Instruct, dtype: float32, modes: [plain]}
+judge:
+  enabled: true
+  model: {provider: hf, id: Qwen/Qwen2.5-3B-Instruct, dtype: float16}
+  validation_n: 100
+  min_agreement: 0.9
+output_dir: results/runs

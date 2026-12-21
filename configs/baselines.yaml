@@ -1,0 +1,20 @@
+# Scripted shortcut baselines on the full suite: the perturbation validity matrix. Free, ~1 min.
+name: baselines
+seeds: [0, 1, 2]
+n_per_family: 5
+n_per_family_override: {rain_detection_real: 10}
+modes: [plain, agent]
+budget_usd: 0.0
+agent:
+  families: [power_law_fit, rain_detection, unit_reasoning]
+  variants: [original, counterfactual, leakage_trap]
+  seeds: [0]
+  n_per_family: 8
+models:
+  - {provider: mock, id: reference_solver}
+  - {provider: mock, id: metadata_cheater}
+  - {provider: mock, id: majority, modes: [plain]}
+  - {provider: mock, id: unit_blind, modes: [plain]}
+  - {provider: mock, id: magnitude_threshold, modes: [plain]}
+  - {provider: mock, id: random, modes: [plain]}
+output_dir: results/runs

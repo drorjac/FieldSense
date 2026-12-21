@@ -1,0 +1,10 @@
+{
+  "judge": "hf/Qwen2.5-3B-Instruct",
+  "n_validation": 100,
+  "agreement": 0.62,
+  "kappa_labels": 0.25621345029239767,
+  "n_unparsed": 0,
+  "n_recovered": 0,
+  "used": false,
+  "min_agreement": 0.9
+}

@@ -1,0 +1,112 @@
+{
+  "run": "local_qwen_small",
+  "git_sha": "54bf2cc",
+  "python": "3.12.9",
+  "platform": "macOS-13.4-arm64-arm-64bit",
+  "n_items": 855,
+  "models": {
+    "hf/Qwen2.5-1.5B-Instruct": {
+      "spec": {
+        "provider": "hf",
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "name": null,
+        "modes": null,
+        "dtype": "float32",
+        "device": "auto",
+        "price_in": null,
+        "price_out": null
+      },
+      "modes": {
+        "plain": {
+          "n_run": 855,
+          "seconds": 3259.9
+        },
+        "agent": {
+          "n_run": 24,
+          "seconds": 157.4
+        }
+      }
+    },
+    "hf/Qwen2.5-0.5B-Instruct": {
+      "spec": {
+        "provider": "hf",
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "name": null,
+        "modes": [
+          "plain"
+        ],
+        "dtype": "float32",
+        "device": "auto",
+        "price_in": null,
+        "price_out": null
+      },
+      "modes": {
+        "plain": {
+          "n_run": 855,
+          "seconds": 1915.9
+        }
+      }
+    }
+  },
+  "budget_cap_usd": 20.0,
+  "stopped_by_budget": false,
+  "spent_usd_total": 0.0,
+  "seconds": 5334.2,
+  "history": [
+    {
+      "run": "local_qwen_small",
+      "git_sha": "54bf2cc",
+      "python": "3.12.9",
+      "platform": "macOS-13.4-arm64-arm-64bit",
+      "n_items": 855,
+      "models": {
+        "hf/Qwen2.5-1.5B-Instruct": {
+          "spec": {
+            "provider": "hf",
+            "id": "Qwen/Qwen2.5-1.5B-Instruct",
+            "name": null,
+            "modes": null,
+            "dtype": "float32",
+            "device": "auto",
+            "price_in": null,
+            "price_out": null
+          },
+          "modes": {
+            "plain": {
+              "n_run": 855,
+              "seconds": 3259.9
+            },
+            "agent": {
+              "n_run": 24,
+              "seconds": 157.4
+            }
+          }
+        },
+        "hf/Qwen2.5-0.5B-Instruct": {
+          "spec": {
+            "provider": "hf",
+            "id": "Qwen/Qwen2.5-0.5B-Instruct",
+            "name": null,
+            "modes": [
+              "plain"
+            ],
+            "dtype": "float32",
+            "device": "auto",
+            "price_in": null,
+            "price_out": null
+          },
+          "modes": {
+            "plain": {
+              "n_run": 855,
+              "seconds": 1915.9
+            }
+          }
+        }
+      },
+      "budget_cap_usd": 20.0,
+      "stopped_by_budget": false,
+      "spent_usd_total": 0.0,
+      "seconds": 5334.2
+    }
+  ]
+}
