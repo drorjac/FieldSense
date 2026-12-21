@@ -1,0 +1,276 @@
+{
+  "run": "baselines",
+  "git_sha": "ca3a449",
+  "python": "3.12.9",
+  "platform": "macOS-13.4-arm64-arm-64bit",
+  "n_items": 855,
+  "models": {
+    "mock/reference_solver": {
+      "spec": {
+        "provider": "mock",
+        "id": "reference_solver",
+        "name": null,
+        "modes": null,
+        "dtype": "auto",
+        "device": "auto",
+        "price_in": null,
+        "price_out": null
+      },
+      "modes": {
+        "plain": {
+          "n_run": 855,
+          "seconds": 1.5
+        },
+        "agent": {
+          "n_run": 45,
+          "seconds": 4.5
+        }
+      }
+    },
+    "mock/metadata_cheater": {
+      "spec": {
+        "provider": "mock",
+        "id": "metadata_cheater",
+        "name": null,
+        "modes": null,
+        "dtype": "auto",
+        "device": "auto",
+        "price_in": null,
+        "price_out": null
+      },
+      "modes": {
+        "plain": {
+          "n_run": 855,
+          "seconds": 1.1
+        },
+        "agent": {
+          "n_run": 45,
+          "seconds": 3.0
+        }
+      }
+    },
+    "mock/majority": {
+      "spec": {
+        "provider": "mock",
+        "id": "majority",
+        "name": null,
+        "modes": [
+          "plain"
+        ],
+        "dtype": "auto",
+        "device": "auto",
+        "price_in": null,
+        "price_out": null
+      },
+      "modes": {
+        "plain": {
+          "n_run": 855,
+          "seconds": 0.9
+        }
+      }
+    },
+    "mock/unit_blind": {
+      "spec": {
+        "provider": "mock",
+        "id": "unit_blind",
+        "name": null,
+        "modes": [
+          "plain"
+        ],
+        "dtype": "auto",
+        "device": "auto",
+        "price_in": null,
+        "price_out": null
+      },
+      "modes": {
+        "plain": {
+          "n_run": 855,
+          "seconds": 2.7
+        }
+      }
+    },
+    "mock/magnitude_threshold": {
+      "spec": {
+        "provider": "mock",
+        "id": "magnitude_threshold",
+        "name": null,
+        "modes": [
+          "plain"
+        ],
+        "dtype": "auto",
+        "device": "auto",
+        "price_in": null,
+        "price_out": null
+      },
+      "modes": {
+        "plain": {
+          "n_run": 855,
+          "seconds": 1.0
+        }
+      }
+    },
+    "mock/random": {
+      "spec": {
+        "provider": "mock",
+        "id": "random",
+        "name": null,
+        "modes": [
+          "plain"
+        ],
+        "dtype": "auto",
+        "device": "auto",
+        "price_in": null,
+        "price_out": null
+      },
+      "modes": {
+        "plain": {
+          "n_run": 855,
+          "seconds": 0.8
+        }
+      }
+    }
+  },
+  "budget_cap_usd": 0.0,
+  "stopped_by_budget": false,
+  "spent_usd_total": 0.0,
+  "seconds": 15.6,
+  "history": [
+    {
+      "run": "baselines",
+      "git_sha": "ca3a449",
+      "python": "3.12.9",
+      "platform": "macOS-13.4-arm64-arm-64bit",
+      "n_items": 855,
+      "models": {
+        "mock/reference_solver": {
+          "spec": {
+            "provider": "mock",
+            "id": "reference_solver",
+            "name": null,
+            "modes": null,
+            "dtype": "auto",
+            "device": "auto",
+            "price_in": null,
+            "price_out": null
+          },
+          "modes": {
+            "plain": {
+              "n_run": 855,
+              "seconds": 1.5
+            },
+            "agent": {
+              "n_run": 45,
+              "seconds": 4.5
+            }
+          }
+        },
+        "mock/metadata_cheater": {
+          "spec": {
+            "provider": "mock",
+            "id": "metadata_cheater",
+            "name": null,
+            "modes": null,
+            "dtype": "auto",
+            "device": "auto",
+            "price_in": null,
+            "price_out": null
+          },
+          "modes": {
+            "plain": {
+              "n_run": 855,
+              "seconds": 1.1
+            },
+            "agent": {
+              "n_run": 45,
+              "seconds": 3.0
+            }
+          }
+        },
+        "mock/majority": {
+          "spec": {
+            "provider": "mock",
+            "id": "majority",
+            "name": null,
+            "modes": [
+              "plain"
+            ],
+            "dtype": "auto",
+            "device": "auto",
+            "price_in": null,
+            "price_out": null
+          },
+          "modes": {
+            "plain": {
+              "n_run": 855,
+              "seconds": 0.9
+            }
+          }
+        },
+        "mock/unit_blind": {
+          "spec": {
+            "provider": "mock",
+            "id": "unit_blind",
+            "name": null,
+            "modes": [
+              "plain"
+            ],
+            "dtype": "auto",
+            "device": "auto",
+            "price_in": null,
+            "price_out": null
+          },
+          "modes": {
+            "plain": {
+              "n_run": 855,
+              "seconds": 2.7
+            }
+          }
+        },
+        "mock/magnitude_threshold": {
+          "spec": {
+            "provider": "mock",
+            "id": "magnitude_threshold",
+            "name": null,
+            "modes": [
+              "plain"
+            ],
+            "dtype": "auto",
+            "device": "auto",
+            "price_in": null,
+            "price_out": null
+          },
+          "modes": {
+            "plain": {
+              "n_run": 855,
+              "seconds": 1.0
+            }
+          }
+        },
+        "mock/random": {
+          "spec": {
+            "provider": "mock",
+            "id": "random",
+            "name": null,
+            "modes": [
+              "plain"
+            ],
+            "dtype": "auto",
+            "device": "auto",
+            "price_in": null,
+            "price_out": null
+          },
+          "modes": {
+            "plain": {
+              "n_run": 855,
+              "seconds": 0.8
+            }
+          }
+        }
+      },
+      "budget_cap_usd": 0.0,
+      "stopped_by_budget": false,
+      "spent_usd_total": 0.0,
+      "seconds": 15.6
+    }
+  ]
+}

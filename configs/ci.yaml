@@ -1,0 +1,24 @@
+# CI / smoke config: scripted baselines only, no key and no download needed.
+name: ci
+seeds: [0, 1]
+n_per_family: 4
+modes: [plain, agent]
+budget_usd: 0.0
+agent:
+  families: [power_law_fit, rain_detection, unit_reasoning]
+  variants: [original, counterfactual, leakage_trap]
+  seeds: [0]
+  n_per_family: 2
+  max_turns: 3
+models:
+  - {provider: mock, id: reference_solver}
+  - {provider: mock, id: metadata_cheater}
+  - {provider: mock, id: majority, modes: [plain]}
+  - {provider: mock, id: unit_blind, modes: [plain]}
+  - {provider: mock, id: magnitude_threshold, modes: [plain]}
+  - {provider: mock, id: random, modes: [plain]}
+judge:
+  enabled: true
+  model: {provider: mock, id: lenient_extractor}
+  validation_n: 50
+output_dir: results/runs
