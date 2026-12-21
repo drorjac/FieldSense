@@ -51,6 +51,7 @@ question, its subprojects and their headline numbers.
 | | [`testbed`](projects/simulation/testbed/) | a rain simulator seen by radar, links, gauges and PWS: every map, merging, motion and nowcast method scored against the truth, from street level to city scale | `notebooks/01_generators_and_motion.ipynb` |
 | [`physics_ml`](projects/physics_ml/) | [`discovery`](projects/physics_ml/discovery/) | hybrid physics + neural retrieval; rediscovering the ITU-R rain law (PySR) and advection (SINDy) | `notebooks/hybrid_retrieval.ipynb` |
 | | [`path_law_1d`](projects/physics_ml/path_law_1d/) | (proposed project, starter) the path law f(R, L) and a wet antenna with memory: simulated and OpenMRG data, scored baselines, where PySR and SINDy plug in | `notebooks/01_simulated_path_law.ipynb` |
+| [`llm_eval`](projects/llm_eval/) | [`sensor_reasoning`](projects/llm_eval/sensor_reasoning/) | do LLMs and tool-using LLM agents reason about link and rain data, or exploit shortcuts? Seeded perturbations, counterfactual pairs, planted hints, exact tests | [`sensor_eval/README.md`](projects/llm_eval/sensor_reasoning/sensor_eval/README.md) |
 
 Proposed projects that build on FieldSense, and what it gives them, are in
 [docs/pre_projects/](docs/pre_projects/README.md).
