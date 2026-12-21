@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.pyc
+.idea/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.DS_Store
+
+# run artefacts that are large or regenerated (all projects)
+**/results/runs/*/sandbox/
+**/results/runs/*/cache/
+**/results/logs/
+sensor_eval/results/runs/ci/
+**/results/runs/ci*/
+
+# downloaded third-party data (never committed; see each project's download script)
+**/data/raw/
+**/checkpoints/
+
+# noisy_profiles: the large raw per-user records are committed gzipped only
+noisy_profiles/results/runs/main/*.jsonl
