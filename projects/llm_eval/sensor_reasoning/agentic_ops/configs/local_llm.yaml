@@ -1,0 +1,9 @@
+# Local open LLM as the agent (no API key). 7.5–15 min per episode on an M2 laptop, so 4 episodes per condition; the same seeds as
+# main.yaml, so results pair with the other policies episode by episode.
+name: local_llm
+output_dir: results/runs
+eval_seeds: [0, 200]
+conditions: [base, misleading, injection, shift]
+budget_usd: 0
+policies:
+  - {kind: llm, provider: hf, id: Qwen/Qwen2.5-3B-Instruct, dtype: float16, n_episodes: 4, max_tokens: 48}

@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: ${{ matrix.project }} (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+        project: [core, sensor_eval, agentic_ops, noisy_profiles]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install (CPU only; no API SDKs, no keys; models are scripted mocks)
+        run: |
+          if [ -f requirements-ci.txt ]; then pip install -r requirements-ci.txt; fi
+          if [ "${{ matrix.project }}" = "core" ]; then pip install -e ".[dev]"; else pip install -e ../core -e ".[dev]"; fi
+      - name: Lint
+        run: ruff check .
+      - name: Type-check
+        run: mypy
+      - name: Tests
+        run: pytest -q
+      - name: Smoke run (make run, offline)
+        if: matrix.project != 'core'
+        run: make run

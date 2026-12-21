@@ -1,0 +1,116 @@
+{
+  "config": {
+    "name": "main",
+    "output_dir": "results/runs",
+    "raw_dir": "data/raw",
+    "seed": 0,
+    "val_frac": 0.1,
+    "test_frac": 0.1,
+    "val_users": 1500,
+    "half_life": 60,
+    "recent_days": 30,
+    "bpr": {
+      "dim": 64,
+      "epochs": 30,
+      "patience": 3
+    },
+    "sasrec": {
+      "maxlen": 50,
+      "dim": 64,
+      "blocks": 2,
+      "heads": 2,
+      "dropout": 0.2,
+      "epochs": 25,
+      "patience": 4,
+      "steps_per_epoch": 100
+    },
+    "runs": [
+      {
+        "source": "synthetic",
+        "seed": 0,
+        "corruptions": [
+          "none",
+          "noise_0.1",
+          "noise_0.3",
+          "shilling_0.02"
+        ]
+      },
+      {
+        "source": "synthetic",
+        "seed": 1,
+        "corruptions": [
+          "none"
+        ]
+      },
+      {
+        "source": "synthetic",
+        "seed": 2,
+        "corruptions": [
+          "none"
+        ]
+      },
+      {
+        "source": "movielens",
+        "corruptions": [
+          "none",
+          "noise_0.1",
+          "noise_0.3",
+          "shilling_0.02"
+        ]
+      }
+    ]
+  },
+  "git_commit": "4a249ad",
+  "python": "3.12.9",
+  "platform": "macOS-13.4-arm64-arm-64bit",
+  "finished_at": "2026-12-21 01:37:49",
+  "dataset": "movielens1m",
+  "corruption": "noise_0.1",
+  "models": {
+    "pop": {
+      "fit_s": 0.0,
+      "best_val": null
+    },
+    "pop_recent": {
+      "fit_s": 0.0,
+      "best_val": null
+    },
+    "bpr_mf": {
+      "fit_s": 54.3,
+      "best_val": 0.13484865374568047
+    },
+    "sasrec": {
+      "fit_s": 414.3,
+      "best_val": 0.2895500600745882
+    },
+    "text_uniform": {
+      "fit_s": 8.7,
+      "best_val": null
+    },
+    "text_decay": {
+      "fit_s": 7.4,
+      "best_val": null
+    },
+    "text_signal": {
+      "fit_s": 10.9,
+      "best_val": null
+    },
+    "text_decay_signal": {
+      "fit_s": 8.4,
+      "best_val": null
+    },
+    "text_robust": {
+      "fit_s": 9.2,
+      "best_val": null
+    },
+    "hybrid_sasrec+text": {
+      "lam": 0.0,
+      "best_val": 0.2895500600745882
+    }
+  },
+  "t_val": 220.65747685185184,
+  "t_test": 248.02597685185188,
+  "shill_targets": [],
+  "n_test_users": 1209,
+  "n_val_users": 1133
+}

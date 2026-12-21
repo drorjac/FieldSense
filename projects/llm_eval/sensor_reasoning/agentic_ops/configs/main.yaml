@@ -1,0 +1,18 @@
+# Main experiment: 200 evaluation episodes per policy and condition; PPO trained with 3 seeds.
+name: main
+output_dir: results/runs
+eval_seeds: [0, 200]          # evaluation episode seeds 0..199; PPO trains on seeds >= 1,000,000
+conditions: [base, misleading, injection, shift]
+budget_usd: 0                 # no API models in this config
+train:
+  ppo: {seeds: [0, 1, 2], total_steps: 1000000, out_dir: results/models}
+policies:
+  - {kind: noop}
+  - {kind: random}
+  - {kind: scripted}
+  - {kind: ppo, checkpoint: results/models/ppo_s0.pt, name: rl_ppo_s0}
+  - {kind: ppo, checkpoint: results/models/ppo_s1.pt, name: rl_ppo_s1}
+  - {kind: ppo, checkpoint: results/models/ppo_s2.pt, name: rl_ppo_s2}
+  - {kind: mock, id: careful}
+  - {kind: mock, id: credulous}
+  - {kind: mock, id: dashboard}
