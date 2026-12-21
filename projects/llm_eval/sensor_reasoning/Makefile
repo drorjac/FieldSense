@@ -1,5 +1,5 @@
 PY ?= python
-PROJECTS := sensor_eval agentic_ops noisy_profiles
+PROJECTS := sensor_eval
 .PHONY: install test-all lint-all run-all
 
 install:

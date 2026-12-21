@@ -2,7 +2,7 @@
 
 ![Accuracy drop under each perturbation](results/figures/robustness_gap.png)
 
-# sensor-reasoning-eval
+# sensor_reasoning (sensor_eval)
 
 A reproducible evaluation that separates **genuine reasoning about physical sensor data** from
 **shortcuts** (wording, keywords, hints in metadata, magnitude priors, memorised content) in LLMs

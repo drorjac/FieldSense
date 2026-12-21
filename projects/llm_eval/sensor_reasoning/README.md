@@ -1,21 +1,23 @@
-# Applied ML evaluation lab
+# sensor_reasoning: do LLMs reason about sensor data, or take shortcuts?
 
-Three self-contained projects in one repo, built on a shared core. Each project has its own README,
-configs, tests, `make run` and results.
+The evaluation lives in [`sensor_eval/`](sensor_eval) (README, configs, tests, `make run`, results). It
+uses a small shared package in `core/` (import name `labcore`).
 
 | Project | What it does | Role it targets |
 |---|---|---|
 | [`sensor_eval/`](sensor_eval) | Tests whether LLMs and tool-using LLM agents reason about physical sensor data or exploit shortcuts (seeded perturbations, leakage traps, sandboxed agent mode). | Microsoft AI Red Team; LLM/agent evaluation |
-| [`agentic_ops/`](agentic_ops) | An agent operates a simulated 6-node network with tools (query telemetry, change config, open incident) to meet an SLA. It compares a scripted runbook, PPO and an LLM agent (local open model or text mocks) under misleading telemetry, prompt injection in tool outputs, and distribution shift. Reports success rate, cost and failure modes with CIs. | AWS Applied Scientist, Agentic AI; Microsoft AI Red Team |
-| [`noisy_profiles/`](noisy_profiles) | Long-term user profiles from sparse, noisy event streams: popularity, BPR-MF, SASRec, text-embedding profiles and a hybrid, on synthetic streams with known ground truth and on MovieLens-1M. Leakage-checked time splits; Recall/NDCG, calibration and cold start; robustness to injected noise and fake users. | Amazon Applied Scientist, Personalization |
 
-One-page results: [agentic_ops](agentic_ops/RESULTS.md), [noisy_profiles](noisy_profiles/RESULTS.md);
-sensor_eval: headline at the top of its [README](sensor_eval/README.md), full [report](sensor_eval/results/report.md). All results
-were run locally on a laptop CPU with open models and open data. No paid API was called.
+Results: headline at the top of the [sensor_eval README](sensor_eval/README.md), full
+[report](sensor_eval/results/report.md). All results were run locally on a laptop CPU with open models
+and open data. No paid API was called.
+
+Two sister projects from the same build, on the same shared core, live in
+[edge-agent-lab, project 04](https://github.com/drorjac/edge-agent-lab/tree/main/projects/04-applied-ml-eval): tool-using agents under prompt injection and misleading
+telemetry (`agentic_ops`), and user profiles from noisy event streams (`noisy_profiles`).
 
 ## Shared core (`core/`, import name `labcore`)
 
-The shared core holds code that more than one project uses:
+The shared core holds the reusable parts (the same package is used by the sister projects):
 - seeding;
 - YAML config with overrides;
 - logging;
@@ -29,14 +31,16 @@ The shared core holds code that more than one project uses:
 ## Quick start
 
 ```bash
+cd projects/llm_eval/sensor_reasoning
 python -m venv .venv && source .venv/bin/activate
-make install      # core + every project, editable, with test extras
+make install      # core + sensor_eval, editable, with test extras
 make test-all     # offline: no API key, no downloads
-make run-all      # each project's offline smoke run
+make run-all      # offline smoke run
 ```
 
-CI runs lint, type checks, tests and the smoke run for every project on Python 3.10 and 3.12.
+CI (`.github/workflows/sensor-reasoning.yml` at the repository root) runs lint, type checks, tests and
+the smoke run for `core` and `sensor_eval` on Python 3.10 and 3.12.
 
 ## Licence
 
-MIT (`LICENSE`). Third-party data keeps its own licence; see each project's README.
+MIT (the repository's `LICENSE`). Third-party data keeps its own licence; see each project's README.
