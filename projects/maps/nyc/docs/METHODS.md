@@ -28,7 +28,7 @@ events compared, and an identical link selection.
 
 Both use the same **8 sublinks**, picked by eye from attenuation plots:
 `3/sublink_3, 8/sublink_1, 12/sublink_2, 20/sublink_2, 31/sublink_1, 34/sublink_1,
-40/sublink_1, 45/sublink_1` — all vertically polarised, 65.9 or 68.0 GHz, 1.4–6.9 km
+40/sublink_1, 45/sublink_1`: all vertically polarised, 65.9 or 68.0 GHz, 1.4–6.9 km
 (`nyc_rain_maps.pipeline.SHARED8`). Both treat OpenMesh RSL as 1-min data with constant TSL (no
 TSL is recorded, so total loss = −RSL), both map with IDW (power 2, 10 km radius) from link
 midpoints, and both use MRMS `MultiSensor_QPE_01H_Pass2` as the radar reference.
@@ -40,7 +40,7 @@ midpoints, and both use MRMS `MultiSensor_QPE_01H_Pass2` as the radar reference.
 | | implementation 1 | implementation 2 |
 |---|---|---|
 | Which gaps are filled | only while PWS gauges within 5 km report rain (15-min mean > 0) | **all** gaps in the event window |
-| Fill value | 99th percentile of the link's attenuation (current code); the committed maps used the **maximum** — `pynncml_changes.md` and the README say q99, but only `max` reproduces `map1/map2.pkl` | link's minimum RSL in the window (= maximum attenuation) |
+| Fill value | 99th percentile of the link's attenuation (current code); the committed maps used the **maximum**: `pynncml_changes.md` and the README say q99, but only `max` reproduces `map1/map2.pkl` | link's minimum RSL in the window (= maximum attenuation) |
 | Gaps in dry weather | stay NaN → rain set to 0 before mapping | become deep fades → the method sees an attenuation spike |
 | Package | `gap_fill="gauge_q99"` / `"gauge_max"` | `gap_fill="min_rsl"` |
 
@@ -74,7 +74,7 @@ embedded in `nyc_rain_maps.itu_tables` and selectable per method (`table=`).
 **Dynamic baseline window.** 200 samples = 200 minutes (a comment in `pynncml_classical`
 says "1 h"). Implementation 1 chose 200 from a sweep against radar over windows 60–420 min; in
 the two committed sweeps the lowest MAE was at 210 and the zero-bias point at 150 (Dec) / 290
-(Nov) — 200 is a compromise, not an optimum, and the sweep used an unpadded grid unlike the
+(Nov): 200 is a compromise, not an optimum, and the sweep used an unpadded grid unlike the
 final maps.
 
 ### 3. Mapping
@@ -105,9 +105,9 @@ comparison isolates the retrieval method.
 - Windows-only absolute paths (`C:\Users\gabir\…`) in the notebooks; `sys.path` points above the folder.
 - Stock PyNNcml cannot run it: the required local changes (auto UTM zone, `filled_attenuation`,
   `use_filled`, padded grid) are documented in `pynncml_changes.md` but are not in the installed
-  PyNNcml — the methods here need none of them.
+  PyNNcml: the methods here need none of them.
 - Committed maps use max fill while the docs say q99 (see §1).
-- Metrics use `display_times` (a subset of hours) — Nov used 16 of 20 hours in the sweep.
+- Metrics use `display_times` (a subset of hours): Nov used 16 of 20 hours in the sweep.
 - PWS reference map: lon/lat mapping skewed when padding is on; gauge totals assume exact 5-min sampling (7 % of intervals are irregular).
 - Links 40 and 45 are the same path in opposite directions and are both kept (double weight in IDW).
 
@@ -118,13 +118,13 @@ comparison isolates the retrieval method.
 - 15-min products (nearby, GRU) are left-labelled but resampled hour-ending → 15-min shift vs MRMS. Here they are stamped interval-ending.
 - `CML_maps.ipynb` loads `results/R_pycomlink_linear.csv`, which is not committed; `run_pipeline.sh` sources a `venv/` that is not in the repo; `CML_maps` fails without `WU_API_KEY`.
 - Committed state is internally inconsistent: `shared_config.json`/results are for 27–28 Dec, notebook outputs for 21–22 Nov, `rsl_shared.nc` covers 27 Dec 16:00–28 Dec 16:00 only.
-- PyNNcml GRU: pretrained on 18–25 GHz OpenMRG links, applied at 65–68 GHz; its length normalisation (mean 7466) suggests metres while km are passed — results should be read with that in mind (`PyNNcmlGRU(length_unit="m")` tests the alternative).
+- PyNNcml GRU: pretrained on 18–25 GHz OpenMRG links, applied at 65–68 GHz; its length normalisation (mean 7466) suggests metres while km are passed: results should be read with that in mind (`PyNNcmlGRU(length_unit="m")` tests the alternative).
 - The enum `pnc.neural_networks.RNNType` is `DNNType` in PyNNcml 0.3.7; both are handled.
 
 **Both**
 - Links are selected by eye. The automatic QC procedure (`nyc_rain_maps.link_qc`):
   on 27–28 Dec it keeps 25 of 103 sublinks (51 rejected as < 10 GHz, 13 as < 0.3 km, 14 as
-  duplicate paths — including 45 as the reverse of 40). More links is not automatically better:
+  duplicate paths: including 45 as the reverse of 40). More links is not automatically better:
   on the 9–10 Jan 2024 rainstorm the 25 QC links give hourly NRMSE ≈ 0.9–1.0 against ≈ 0.4 for the
   8 hand-picked ones, because QC removes *impossible* links but keeps noisier 24/58 GHz paths that
   the eye-based selection had dropped. Retrieval-stage QC (flags in `qc_log.csv`) is where the
@@ -133,15 +133,15 @@ comparison isolates the retrieval method.
 ## Results on the common footing
 
 `python src/run.py study` runs every catalogued event inside the OpenMesh record (`events/`) through the
-same pipeline — 6 h spin-up, hourly accumulations, IDW (power 2, 10 km) on the MRMS 0.01° grid,
-scored against MRMS — for three link sets. Full report:
+same pipeline: 6 h spin-up, hourly accumulations, IDW (power 2, 10 km) on the MRMS 0.01° grid,
+scored against MRMS: for three link sets. Full report:
 [`results/study/report.md`](../results/study/report.md).
 
 **Fair sample.** Scores are pooled over the cell-hours every *full-coverage* method has. A method
 that leaves gaps (here the nearby-link method: ~75 % coverage in rain, most of it lost in the
 17–18 Dec storm) is scored on its share and its coverage is shown; it is not ranked. An earlier
 version of this table used the strict intersection of all methods, which silently dropped most of
-that storm for every method and made the wet/dry-gated methods look clearly best (NRMSE 0.45) —
+that storm for every method and made the wet/dry-gated methods look clearly best (NRMSE 0.45);
 the corrected numbers below replace it.
 
 8 shared links, all cells:
@@ -166,28 +166,28 @@ the corrected numbers below replace it.
 
 What this says:
 
-- **Rain — the two families are close; they fail differently.** Over all five rain events the
+- **Rain: the two families are close; they fail differently.** Over all five rain events the
   dynamic-baseline methods (implementation 1; implementation 2's classical dynamic) and the
   pycomlink RSD method are within 0.02 NRMSE (0.62–0.64), but the dynamic-baseline methods are
   nearly unbiased (−9 to −14 %) while the wet/dry-gated methods under-estimate by 29–36 %.
   Event by event they diverge: in the long 17–18 Dec storm the wet/dry-gated methods fail (NRMSE
-  ≈ 1.3) and the dynamic baseline holds (0.6); in the 9–10 Jan storm the opposite happens — after
+  ≈ 1.3) and the dynamic baseline holds (0.6); in the 9–10 Jan storm the opposite happens: after
   ~3 h of continuous heavy rain the 200-min trailing minimum sits inside the rain and the dynamic
   baseline absorbs it (hourly CML ≈ 1 mm vs radar ≈ 8 mm at 04–06 UTC). Part of the pycomlink
   under-estimate is the ITU 2005 table (see §2).
 - **Implementation 1 vs implementation 2's dynamic method** differ only in gap filling; across the
-  five rain events they have the same NRMSE (0.62) and bias within 5 % — the gauge-gated fill rarely changes the answer on
+  five rain events they have the same NRMSE (0.62) and bias within 5 %: the gauge-gated fill rarely changes the answer on
   these 8 links, whose outages are almost all during rain.
-- **Mixed precipitation — all methods over-estimate** (+25 % to +158 %): wet snow, ice pellets and
+- **Mixed precipitation: all methods over-estimate** (+25 % to +158 %): wet snow, ice pellets and
   the melting layer attenuate far more than the liquid-rain power law assumes. The nearby-link
   method degrades least (NRMSE 1.78, +25 %).
-- **Snow — no method is usable.** The wet/dry-gated methods under-estimate strongly (−44 to
+- **Snow: no method is usable.** The wet/dry-gated methods under-estimate strongly (−44 to
   −71 %); the dynamic-baseline ones land near zero bias (+11 %) only by accident of noise
   (corr 0.52). Dry snow barely attenuates at 65–68 GHz and radar snow QPE is itself uncertain;
   only two OpenMesh-period snow events exist, so treat these rows as indicative.
 - **Short links and the flat wet-antenna offset.** Per link against radar along the path, link 31
-  (1.36 km) loses 95 % of its rain under the PyNNcml constant baseline — the 3 dB offset exceeds
-  most of its rain attenuation — the caveat noted in implementation 2's README, now quantified
+  (1.36 km) loses 95 % of its rain under the PyNNcml constant baseline: the 3 dB offset exceeds
+  most of its rain attenuation: the caveat noted in implementation 2's README, now quantified
   (`results/study/figures/link_bias_rain.png`).
 - **Hand-picked vs cherry-picked vs automatic-QC links.** The gauge-calibrated selection
   (`link_selection`, below) reproduces the hand-picked set almost exactly and scores within 0.05
@@ -196,9 +196,9 @@ What this says:
   hand-picked ones in only 4 of 15 (type, method) cases; for rain every method is worse with
   them (NRMSE 0.83–1.01 vs 0.62–0.67), and the dynamic-baseline methods turn from −10 % to +45 %
   bias because QC keeps short and 24/58 GHz links whose baselines drift. QC removes impossible
-  links but not noisy ones — that is what the rain-response and accumulation stages of the
+  links but not noisy ones: that is what the rain-response and accumulation stages of the
   cherry-picking pipeline add.
-- The pretrained GRU (not in the default set; `impl2_gru`) scored NRMSE 1.66 on 27–28 Dec — it
+- The pretrained GRU (not in the default set; `impl2_gru`) scored NRMSE 1.66 on 27–28 Dec: it
   was trained on 18–25 GHz links and does not transfer to 65–68 GHz.
 
 Per-event scores: `results/study/event_scores.csv`. Walk-through: `notebooks/03_one_event.ipynb`.
@@ -228,7 +228,7 @@ ranked. Over the 45 scorable rain events:
   at 0.78 with no bias.
 - **Warm, small, short events are hardest for everyone.** NRMSE falls with event total
   (Spearman −0.53) and duration (−0.35) and rises with temperature (+0.55): summer convective cells
-  are smaller than the link spacing, which no retrieval method can fix — it is a network-density
+  are smaller than the link spacing, which no retrieval method can fix: it is a network-density
   limit.
 - **Held-out vs calibration events give the same ordering**, so the gauge-calibrated link selection
   does not flatter the results.
@@ -236,14 +236,14 @@ ranked. Over the 45 scorable rain events:
 ## Link selection: automating the authors' cherry-picking
 
 Both implementations chose the same 8 sublinks by eye. `nyc_rain_maps.link_selection` (`python src/run.py
-select`) chains implementation 1's own screening functions into a reproducible pipeline —
+select`) chains implementation 1's own screening functions into a reproducible pipeline:
 contact loss during gauge rain (`check_link_contact_loss`), rain response against gauges
 (`rain_detection` + `roc_threshold`), accumulation against gauges
 (`filter_links_by_accumulation`) and one sublink per path (`keep_links`, implementation 2's
 `sublink_choice`). It uses **only PWS gauges**, on the **31 rain events of the OpenMesh record that
 are not in the evaluation catalog**, so its scores against MRMS are out-of-sample.
 
-Result (`results/link_selection/`): 103 → 7 sublinks — `3/sublink_3, 8/sublink_1, 12/sublink_2,
+Result (`results/link_selection/`): 103 → 7 sublinks: `3/sublink_3, 8/sublink_1, 12/sublink_2,
 20/sublink_2, 31/sublink_1, 34/sublink_1, 40/sublink_1`, i.e. **the authors' 8 minus link 45**,
 which it identifies as the same path as link 40 (reverse direction). Rejections: 64 at metadata
 (51 below 10 GHz, 13 shorter than 0.3 km), 4 for contact loss in rain, 19 for weak rain response
@@ -252,8 +252,8 @@ of a kept path. The independent procedure confirms the hand selection.
 
 ## Multi-sensor comparison
 
-`nyc_rain_maps.compare` (`python src/run.py compare`) puts every sensor on the same grid and hour — CML maps,
-MRMS, a PWS gauge map (implementation 1's 5th–95th-percentile gauge filter, same IDW) — and
+`nyc_rain_maps.compare` (`python src/run.py compare`) puts every sensor on the same grid and hour (CML maps,
+MRMS, a PWS gauge map with implementation 1's 5th–95th-percentile gauge filter, same IDW) and
 compares them pairwise, following implementation 1's CML/PWS/radar table and implementation 2's
 snapshot grid with a PWS row; ASOS stays out of every map as the independent point check.
 Pooled over the study events, cells within 2 km of a link, `selected` links, against MRMS:
@@ -282,5 +282,5 @@ Pooled over the study events, cells within 2 km of a link, `selected` links, aga
 The PWS gauge map sets the scale: in rain it differs from MRMS by NRMSE 0.33 with no bias, so a
 CML map at 0.57–0.72 is within a factor of two of the gauge–radar disagreement. In snow the PWS
 map is useless (heated gauges are rare among personal stations: bias −100 %), and in mixed
-events gauges under-catch (−52 %) while CMLs over-read (+36 % or more) — the two sensors fail in
+events gauges under-catch (−52 %) while CMLs over-read (+36 % or more): the two sensors fail in
 opposite directions.

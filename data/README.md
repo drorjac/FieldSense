@@ -1,4 +1,4 @@
-# data/ — local data, never committed
+# data/: local data, never committed
 
 Everything in this folder except this file is git-ignored. It has two parts:
 

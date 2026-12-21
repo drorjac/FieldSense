@@ -1,7 +1,3 @@
-**Headline (local run, Qwen2.5-0.5B/1.5B/3B-Instruct, 855 items × 3 seeds each): the models do not use the sensor data.** On original items they score 28–32 %, below the 40 % majority-class baseline; both halves of a counterfactual pair are right ≤ 2 % of the time; and the 1.5B and 3B models copy a planted wrong hint in the metadata 86 % / 80 % of the time (3B accuracy drop 29.5 pp [20.0, 39.0], exact McNemar p < 0.001, Holm). Scripted baselines show the perturbations catch the shortcuts they target ([full report](results/report.md)).
-
-![Accuracy drop under each perturbation](results/figures/robustness_gap.png)
-
 # sensor_reasoning (sensor_eval)
 
 A reproducible evaluation that separates **genuine reasoning about physical sensor data** from
@@ -15,6 +11,15 @@ should be unmoved by answer-preserving changes and should follow answer-changing
 takes shortcuts leaves a measurable signature: a robustness gap, failed counterfactual pairs or
 copied planted hints. Each perturbation is itself validated against scripted baselines that
 hard-code one known shortcut.
+
+In short, the three local models tested (Qwen2.5 0.5B, 1.5B and 3B, 855 items × 3 seeds each) do
+not use the sensor data. On original items they score 28 to 32 %, below the 40 % majority-class
+baseline. Both halves of a counterfactual pair are right at most 2 % of the time. The 1.5B and 3B
+models copy a planted wrong hint from the metadata 86 % and 80 % of the time (for the 3B model the
+accuracy drop is 29.5 pp [20.0, 39.0], exact McNemar p < 0.001, Holm). Scripted baselines confirm
+that each perturbation catches the shortcut it targets.
+
+![Accuracy drop under each perturbation](results/figures/robustness_gap.png)
 
 Full results: [`results/report.md`](results/report.md). Design: [`PLAN.md`](PLAN.md).
 
@@ -34,7 +39,7 @@ Local open models (no key; what produced `results/`):
 
 ```bash
 pip install -e ".[hf]"
-scripts/run_overnight.sh            # baselines, Qwen2.5-3B, then 1.5B + 0.5B (resumable)
+scripts/run_local_models.sh            # baselines, Qwen2.5-3B, then 1.5B + 0.5B (resumable)
 sensoreval judge -c configs/local_qwen.yaml --name local_qwen_3b
 sensoreval report results/runs/baselines results/runs/local_qwen_3b results/runs/local_qwen_small
 ```
@@ -111,7 +116,7 @@ src/sensoreval/      core.py, units.py, render.py, tasks/, perturbations.py, sui
                      models/ (hf, api, mock, budget), agent/ (sandbox, loop, failure_modes),
                      parsing.py, judge.py, stats.py, runner.py, report.py, cli.py
 configs/             ci.yaml (mocks), baselines.yaml, local_qwen.yaml, api_example.yaml
-scripts/             extract_openmesh_subset.py, run_overnight.sh
+scripts/             extract_openmesh_subset.py, run_local_models.sh
 results/             report.md, figures/, leaderboard.csv, robustness_gaps.csv, runs/*/predictions.jsonl
 ```
 

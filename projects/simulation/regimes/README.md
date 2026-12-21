@@ -5,7 +5,7 @@ water is distributed in each, then puts a commercial microwave link (CML)
 network over them and reconstructs the field from what the links report.
 
 The question it answers: **when you build a rainfall field from CML
-measurements, what actually limits you — the sensors, or where the sensors
+measurements, what actually limits you: the sensors, or where the sensors
 happen to be?**
 
 ## Quick start
@@ -81,10 +81,10 @@ The forward model, in order:
 
 1. **Line integral** of specific attenuation, `A = k · mean(R^α) · L`, using
    ITU-R P.838-3 coefficients from `core/itu_p838.py`.
-2. **Wet-antenna attenuation** — a saturating term, after Schleiss et al. (2013).
-3. **Baseline error** — uncertainty in the dry-weather reference, σ = 0.25 dB.
-4. **Receiver noise** — σ = 0.12 dB.
-5. **Quantization** — 0.3 dB reporting steps.
+2. **Wet-antenna attenuation**: a saturating term, after Schleiss et al. (2013).
+3. **Baseline error**: uncertainty in the dry-weather reference, σ = 0.25 dB.
+4. **Receiver noise**: σ = 0.12 dB.
+5. **Quantization**: 0.3 dB reporting steps.
 
 Retrieval inverts steps 1–2 and is blind to 3–5. The wet-antenna correction is
 applied by fixed-point iteration with *deliberately mismatched* coefficients,
@@ -105,12 +105,12 @@ size of the bias tracks how variable the rain is along the path:
 | Frontal | 0.29 | +0.3% | −0.2% |
 
 Worst case across the convective field is about +12%. At normal CML
-frequencies α sits within 0.11 of 1, so the power law is nearly linear — which
+frequencies α sits within 0.11 of 1, so the power law is nearly linear, which
 is *why* path-averaged CML rainfall works as well as it does.
 
 **Wet-antenna attenuation is the dominant sensor error, by a wide margin.** On
 wet convective links the median rain signal is 2.47 dB and the wet-antenna term
-is 1.62 dB — 66% of the signal. Baseline error (0.25 dB), receiver noise
+is 1.62 dB: 66% of the signal. Baseline error (0.25 dB), receiver noise
 (0.12 dB) and quantization (0.09 dB) together are under a fifth of it.
 
 ## The headline result
@@ -129,7 +129,7 @@ reconstructs from retrieved values. The gap between them is what modelling the
 sensor physics actually costs you.
 
 **At operational density, the sensor chain is a rounding error.** Almost all of
-the reconstruction error comes from the network geometry — from cells that fall
+the reconstruction error comes from the network geometry: from cells that fall
 between links and gradients that no link crosses. The small negative share for
 the frontal field is not the sensors helping; it is two error fields partially
 cancelling, and it is within realization noise.
@@ -138,8 +138,8 @@ Two caveats worth stating plainly:
 
 - **IDW cannot reproduce intermittency at all.** Estimated wet area is 99–100%
   for every field, against true values of 86 / 20 / 52%. Inverse-distance
-  weighting produces a smooth field with no dry pixels, so wet-area ratio —
-  the statistic that most distinguishes these three regimes — does not survive
+  weighting produces a smooth field with no dry pixels, so wet-area ratio
+  (the statistic that most distinguishes these three regimes) does not survive
   reconstruction. A method that can produce dry areas is needed for that.
 - **Peaks are destroyed.** Only 13–17% of the convective and frontal peak
   intensity survives.
@@ -155,7 +155,7 @@ Averaging over six independent topologies per density:
 | 280 | **25.8%** | ~0% | ~0% |
 
 For the smooth field, densifying the network drives geometry error down
-(1.44 → 0.91 mm/h) while sensor error stays put, so its share grows — and past
+(1.44 → 0.91 mm/h) while sensor error stays put, so its share grows: and past
 about 160 links the *total* error starts rising again. There is an optimal
 density beyond which better sampling cannot buy anything, because the sensor
 bias sets a floor.

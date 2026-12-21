@@ -1,4 +1,4 @@
-# physics_ml — physics and machine learning for CML rain retrieval
+# physics_ml: physics and machine learning for CML rain retrieval
 
 Three experiments on FieldSense's own quantities, each asking whether a
 physics-aware method finds what the physics says is there:
@@ -139,7 +139,7 @@ has 172 links (ITU: k = 0.229, alpha = 0.913):
 | gauge | municipal rain gauges | 0.488 | 0.478 | **0.435** |
 
 **The exponent is recoverable from real data; the prefactor is not.** Against
-the reference retrieval PySR lands on alpha = 0.911 against ITU's 0.913 — but
+the reference retrieval PySR lands on alpha = 0.911 against ITU's 0.913, but
 k comes out 83% high. The fitted curve is *parallel* to ITU and displaced
 upward, which is the signature of a constant added to the attenuation rather
 than an error in the power law.
@@ -154,8 +154,8 @@ locate it in the prefactor.
 collapses to 0.478 and the naive log-log fit to 0.312. This is regression
 dilution: the predictor is a point gauge, the response is a path average over
 kilometres, and when the predictor carries that much independent noise the
-fitted slope is biased toward zero. It is not evidence against the power law
-— it is evidence that gauge-link pairs are the wrong data to fit one with.
+fitted slope is biased toward zero. It is not evidence against the power law;
+it is evidence that gauge-link pairs are the wrong data to fit one with.
 
 Two notes on method. PySR needs `^` in its operator set or the search cannot
 reach a power law at all and spends its budget on polynomial approximations
@@ -191,11 +191,11 @@ True velocity u = 14.0, v = 5.0 km/h:
 
 | observation | SINDy u | SINDy v | active terms |
 |---|---|---|---|
-| exact fields | **13.68** | **4.87** | 2 — the two correct ones |
-| + 5% noise | 13.77 | 2.64 | 3 — one spurious |
+| exact fields | **13.68** | **4.87** | 2: the two correct ones |
+| + 5% noise | 13.77 | 2.64 | 3: one spurious |
 | through 90 CML paths, IDW back to a grid | 4.14 | 0.00 | 2 |
 
-**Clean recovery works, and the sparsity is real** — the library offers
+**Clean recovery works, and the sparsity is real**: the library offers
 second derivatives and quadratic terms that the true dynamics do not use, and
 on exact fields SINDy selects neither.
 
@@ -206,7 +206,7 @@ fraction of it.
 
 **Through a CML network it fails completely.** Sampling the field along 90
 link paths and interpolating back with IDW leaves u = 4.1 and v = 0. This is
-consistent with what the rest of the repository finds about IDW —
+consistent with what the rest of the repository finds about IDW:
 `rainfall_field_sim` measures it destroying intermittency and 83–87% of peak
 intensity. Advection lives in the *gradients* of the field, and those are
 exactly what the interpolation smooths away. A nowcast fitted on IDW-derived
@@ -215,7 +215,7 @@ fields is fitting the reconstruction, not the weather.
 ### A methodological trap worth knowing
 
 Naive finite differences bias the recovered velocity **high by 20%** on exact,
-noise-free data — 16.8 km/h for a true 14.0. A central difference computes
+noise-free data: 16.8 km/h for a true 14.0. A central difference computes
 `sin(k dx)/dx` instead of `k`, so it under-reads high-wavenumber content, and
 it under-reads the *spatial* derivative more than the temporal one, because
 the field moves only a fraction of a cell per timestep. Their ratio is the
@@ -223,7 +223,7 @@ velocity, so the errors do not cancel. Spectral spatial derivatives are exact
 for a periodic field and give 13.6.
 
 The time derivative stays a finite difference: the sequence is not periodic in
-time — the field translates out of one edge and into the other — so a spectral
+time, the field translates out of one edge and into the other, so a spectral
 time derivative picks up Gibbs error and reads 12.8 instead.
 
 ![SINDy advection recovery](results/discover_advection.png)

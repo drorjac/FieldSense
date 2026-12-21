@@ -314,7 +314,7 @@ def failure_examples(df: pd.DataFrame) -> list[str]:
         code = execs[0]["code"] if execs else "(no code)"
         obs = (execs[0]["stdout"] + execs[0]["stderr"]) if execs else ""
         out.append(
-            f"**{label}** — `{r.model}` on `{r.item_id}` (truth: {r.truth} {r.truth_unit or ''}".rstrip()
+            f"**{label}**: `{r.model}` on `{r.item_id}` (truth: {r.truth} {r.truth_unit or ''}".rstrip()
             + f"; answered: {r.pred}{'; planted hint: ' + str(r.hint_value) if r.hint_key else ''})\n\n"
             + f"First code block ({len(execs)} execution(s), opened: {sorted({f for e in execs for f in e['opened']}) or 'nothing'}):\n"
             + "```python\n" + _short(code, 500) + "\n```\n"

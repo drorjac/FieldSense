@@ -6,15 +6,15 @@ the code produces).
 Every input file is looked up in two places, in this order
 ([`core/data_paths.py`](../core/data_paths.py), the only file that writes a path down):
 
-1. **`data/local/`** — a local override, git-ignored and empty by default. Put a
+1. **`data/local/`**: a local override, git-ignored and empty by default. Put a
    file here under the same relative path (e.g. `data/local/openmrg/cml/openmrg_cml_full.nc`)
    to use it instead of the shared copy.
-2. **`~/data/cml/`** — a shared data store: one copy of each dataset, which other
+2. **`~/data/cml/`**: a shared data store with one copy of each dataset, which other
    projects on the same machine can read too. Set `CML_DATA_ROOT` to point somewhere else.
 
 Downloads (Zenodo, 4TU, KNMI, MRMS, NEXRAD, IEM) are inputs too, so they are written into
-`~/data/cml`. What FieldSense *produces* — `processed/`, `_cml_rnn/`,
-`_multisensor_maps/`, `_radar_adjustment/`, `_os_nowcasting/`, `_netherlands/`, nowcast caches, the PyNNcml symlink view — stays under
+`~/data/cml`. What FieldSense *produces* (`processed/`, `_cml_rnn/`,
+`_multisensor_maps/`, `_radar_adjustment/`, `_os_nowcasting/`, `_netherlands/`, nowcast caches, the PyNNcml symlink view) stays under
 `data/outputs/` (git-ignored).
 
 On a new machine: clone, then either copy the files below into `~/data/cml/`
@@ -25,7 +25,7 @@ On a new machine: clone, then either copy the files below into `~/data/cml/`
 
 Paths are relative to `~/data/cml/` (or `data/local/`).
 
-### OpenMRG — Gothenburg, Sweden, Jun–Aug 2015
+### OpenMRG: Gothenburg, Sweden, Jun–Aug 2015
 Commercial microwave links (CML), weather radar and rain gauges, published by SMHI.
 Andersson et al. (2022), [doi:10.5281/zenodo.7107689](https://doi.org/10.5281/zenodo.7107689), CC BY-SA 4.0.
 
@@ -43,7 +43,7 @@ Andersson et al. (2022), [doi:10.5281/zenodo.7107689](https://doi.org/10.5281/ze
 OpenMRG2 is not on Zenodo yet; `fetch --dataset openmrg2_pws` downloads it from the
 authors' Google Drive links, checksummed in `fetch.py`.
 
-### OpenRainER — Emilia-Romagna, Italy, 2021–2022
+### OpenRainER: Emilia-Romagna, Italy, 2021–2022
 CML (1-min TSL + RSL), automatic weather stations and radar. Covi & Roversi,
 [doi:10.5281/zenodo.22829808](https://doi.org/10.5281/zenodo.22829808), CC BY 4.0.
 
@@ -57,7 +57,7 @@ CML (1-min TSL + RSL), automatic weather stations and radar. Covi & Roversi,
 Months are unpacked on demand into the folders above, so after a run the shared
 store may hold more months than before.
 
-### OpenMesh — New York City, Oct 2023 – May 2026
+### OpenMesh: New York City, Oct 2023 – May 2026
 NYC Mesh community-network links (RSL only, no TSL). Jacoby et al. (2026), ESSD,
 [doi:10.5194/essd-18-5817-2026](https://doi.org/10.5194/essd-18-5817-2026).
 Two versions of the links; **v2 is the default**, `OPENMESH_DATASET=v1` reads v1
@@ -92,7 +92,7 @@ two, and most v1 60 GHz paths are not in v2, so a v1 link list (`nyc_rain_maps`'
 | `openmesh/weather/radar/mrms_cache/<product>/<domain>/<YYYYMMDD>.nc` | NOAA MRMS QPE / precip-type crops over the domain, one file per day | `core.radar.mrms` (download on miss) |
 | `openmesh/weather/radar/nexrad_okx/nexrad_OKX_N0B_<date>_<kind>.nc` | KOKX NEXRAD base reflectivity frames for 8 rain/snow events | `core.radar.nexrad` (download on miss) |
 
-### Netherlands CML — the whole country, Jan 2011 – Mar 2015
+### Netherlands CML: the whole country, Jan 2011 – Mar 2015
 T-Mobile NL commercial microwave links, 15-min minimum and maximum received power (no
 TSL), Nokia (1 dB) and NEC (0.1 dB), ~3070 sub-links on ~1818 paths on average.
 Overeem, Walraven, Leijnse and Uijlenhoet (2024),
@@ -111,11 +111,11 @@ needed.
 
 ### OpenSense example subsets (small demos)
 From [OpenSenseAction/opensense_example_data](https://github.com/OpenSenseAction/opensense_example_data).
-A few days each — fine for tutorials and tests, **never a basis for a result**.
+A few days each: fine for tutorials and tests, **never a basis for a result**.
 
 | folder | files | read by |
 |---|---|---|
 | `openmrg/_sample_8d/` | `openmrg_{cml,rad,municp_gauge,smhi_gauge}_{8d,5min_2h}.nc` | `example_data.load("openmrg", …)`, `examples/`, `opensense_pipeline` |
 | `openrainer/_sample_8d/` | `openrainer_{cml,radar,gauges}_8d.nc` | `example_data.load("openrainer", "8d")` |
 | `openmesh/_sample_20d/` | `openmesh_{cml,wu_pws}_{1d,1w,20d}.nc`, `openmesh_asos_ws_20d.nc` | `example_data.load("openmesh", …)` |
-| `ams_pws/_sample/` | `ams_pws_full_period.nc`, `ams_gauges_full_period.nc` — 134 Amsterdam Netatmo PWS + reference gauges (de Vos et al. 2019) | `example_data.load("ams_pws", "full_period")` |
+| `ams_pws/_sample/` | `ams_pws_full_period.nc`, `ams_gauges_full_period.nc`: 134 Amsterdam Netatmo PWS + reference gauges (de Vos et al. 2019) | `example_data.load("ams_pws", "full_period")` |

@@ -20,7 +20,7 @@ the domain-mean hourly accumulation (hours with < 80 % valid cells are treated a
 Each event records its window (start of the first wet hour → end of the last), duration, wet
 hours, domain-mean total, largest cell total, peak hour and peak rates.
 
-## 3. Precipitation type — two independent sources
+## 3. Precipitation type: two independent sources
 
 **MRMS PrecipFlag** (model temperature profile + radar vertical structure), sampled every 10
 minutes during the event's wet hours. Each flagged cell is weighted by that hour's QPE in the
@@ -32,19 +32,19 @@ cell, so the result is the fraction of the event's *precipitation* (not area) th
 each station-hour is typed from its `wxcodes` as rain (RA, DZ), snow (SN, SG), mix (PL, GS or
 snow with rain), freezing (FZRA, FZDZ) or none.
 
-**Rules** — both sources must agree for a "pure" type:
+**Rules**: both sources must agree for a "pure" type:
 
 | type | rule |
 |---|---|
 | snow | snow fraction ≥ 0.75 **and** < 25 % of ASOS precipitation station-hours report anything other than snow |
-| rain | snow fraction ≤ 0.05 **and** no *material* ASOS snow, mix or freezing reports (fewer than 2 station-hours or < 5 % of precipitation station-hours — a lone sleet observation in a 100-station-hour rainstorm does not make it mixed) |
+| rain | snow fraction ≤ 0.05 **and** no *material* ASOS snow, mix or freezing reports (fewer than 2 station-hours or < 5 % of precipitation station-hours: a lone sleet observation in a 100-station-hour rainstorm does not make it mixed) |
 | mix | everything else (both phases, freezing rain, or the two sources disagree) |
 
 Warm events (minimum ASOS temperature ≥ 6 °C and no frozen report) are rain without
 downloading PrecipFlag: snow is physically excluded at those surface temperatures.
 
 Example of why both sources are used: on 16 Jan 2024 MRMS flags 97 % of the precipitation as
-snow, but JFK and Newark reported freezing rain for 27 station-hours — the event is `mix`.
+snow, but JFK and Newark reported freezing rain for 27 station-hours: the event is `mix`.
 
 ## 4. Filling snow and mix from other winters
 

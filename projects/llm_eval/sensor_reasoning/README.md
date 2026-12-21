@@ -3,9 +3,9 @@
 The evaluation lives in [`sensor_eval/`](sensor_eval) (README, configs, tests, `make run`, results). It
 uses a small shared package in `core/` (import name `labcore`).
 
-| Project | What it does | Role it targets |
-|---|---|---|
-| [`sensor_eval/`](sensor_eval) | Tests whether LLMs and tool-using LLM agents reason about physical sensor data or exploit shortcuts (seeded perturbations, leakage traps, sandboxed agent mode). | Microsoft AI Red Team; LLM/agent evaluation |
+| Project | What it does |
+|---|---|
+| [`sensor_eval/`](sensor_eval) | Tests whether LLMs and tool-using LLM agents reason about physical sensor data or exploit shortcuts (seeded perturbations, leakage traps, sandboxed agent mode). |
 
 Results: headline at the top of the [sensor_eval README](sensor_eval/README.md), full
 [report](sensor_eval/results/report.md). All results were run locally on a laptop CPU with open models
