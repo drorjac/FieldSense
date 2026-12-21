@@ -59,7 +59,7 @@ record under 1 mm in 20 days against ~70 mm at the rest. Seven of those are
 and pypwsqc's faulty-zero filter flags 88% of its record.
 
 The published data itself is in the shared store `~/data/cml/openmesh/`,
-alongside the other open datasets — see *Data* below and `docs/data.md`.
+alongside the other open datasets: see *Data* below and `docs/data.md`.
 
 ## Data
 
@@ -74,7 +74,7 @@ run from anywhere inside this project without path fiddling.
 ## Radar
 
 OpenMesh ships CMLs, PWS and ASOS but **no radar**, so there is no gridded
-reference to score a CML-derived field against — the one thing OpenMRG and
+reference to score a CML-derived field against: the one thing OpenMRG and
 OpenRainER both have. `core/radar/nexrad.py` (shared, since `opensense_pipeline`
 uses it too) supplies one from **KOKX**
 (Upton, NY), the NEXRAD covering New York City, through the Iowa
@@ -87,7 +87,7 @@ python -m core.radar.nexrad --best 3 --kind snow
 ```
 
 Days are classified from METAR present-weather codes at the four NYC ASOS
-stations — `SN`/`SG`/`IC`/`PL` for frozen, `RA`/`DZ`/`TS` for liquid — which
+stations, `SN`/`SG`/`IC`/`PL` for frozen, `RA`/`DZ`/`TS` for liquid, which
 is more reliable than a temperature threshold near the melting layer.
 
 | | strongest days | daily precip |
@@ -101,7 +101,7 @@ radar and CML cover the same hours and can be compared directly.
 ### Rain and snow need different conversions
 
 Reflectivity becomes a rate through a power law whose coefficients are not
-the same for the two — snow of a given liquid-water-equivalent rate scatters
+the same for the two: snow of a given liquid-water-equivalent rate scatters
 much more than rain:
 
 | | relation | |
@@ -109,7 +109,7 @@ much more than rain:
 | rain | `Z = 200 R^1.6` | Marshall-Palmer |
 | snow | `Z = 180 S^2.0` | Sekhon-Srivastava, the WSR-88D operational pair |
 
-At 40 dBZ the rain relation gives 11.5 mm/h against snow's 7.5 — applying it
+At 40 dBZ the rain relation gives 11.5 mm/h against snow's 7.5: applying it
 to a snow day overstates the rate by half. The module picks the relation from
 the day's classification.
 

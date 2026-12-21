@@ -1,4 +1,4 @@
-# OpenSense Pipeline — Plan
+# OpenSense Pipeline: Plan
 
 Status: plan committed 2026-09-23, executed in the same session.
 
@@ -6,7 +6,7 @@ Status: plan committed 2026-09-23, executed in the same session.
 
 An end-to-end, reproducible path from **raw open CML data** to **merged rainfall
 maps**, using the OpenSense software ecosystem, across two independent datasets
-(OpenMRG / Sweden and OpenRainER / Italy) — with a **synthetic-truth benchmark**
+(OpenMRG / Sweden and OpenRainER / Italy): with a **synthetic-truth benchmark**
 in the middle that makes the algorithm comparison meaningful.
 
 ## Why the synthetic stage exists
@@ -42,11 +42,11 @@ So the pipeline runs the same algorithms twice:
 
 From `mergeplg`, all sharing the `update()` / `adjust()` contract:
 
-- `InterpolateIDW` — CML only, inverse distance weighting
-- `InterpolateOrdinaryKriging` — CML only, block kriging along the link line
-- `MergeDifferenceIDW` — radar + CML, additive and multiplicative
-- `MergeDifferenceOrdinaryKriging` — radar + CML, kriged difference field
-- `MergeKrigingExternalDrift` — radar as external drift
+- `InterpolateIDW`: CML only, inverse distance weighting
+- `InterpolateOrdinaryKriging`: CML only, block kriging along the link line
+- `MergeDifferenceIDW`: radar + CML, additive and multiplicative
+- `MergeDifferenceOrdinaryKriging`: radar + CML, kriged difference field
+- `MergeKrigingExternalDrift`: radar as external drift
 
 Plus a radar-only and a CML-only baseline so the merge gain is measurable.
 
@@ -57,15 +57,15 @@ Plus a radar-only and a CML-only baseline so the merge gain is measurable.
 | OpenMRG (Sweden) | Zenodo 10.5281/zenodo.7107689 | 318 MB zip | CC-BY-SA-4.0 | radar + gauges on disk; **`cml.nc` missing**, must fetch |
 | OpenRainER (Italy) | Zenodo 10.5281/zenodo.22829808 | 4.6 GB total | CC-BY-4.0 | nothing on disk; fetch `CML.tar`, `RADrain.tar`, `AWS.tar` (~1.44 GB) |
 
-Large files stay untracked — the root `.gitignore` already excludes `*.nc`,
+Large files stay untracked: the root `.gitignore` already excludes `*.nc`,
 `*.zip`, `*.tar`. Only code, configs, small derived summaries and figures are
 committed.
 
 ## Priorities
 
-- **P0** — OpenMRG: fetch, ingest, retrieve, merge, maps. This is the spine.
-- **P1** — Synthetic benchmark on the real OpenMRG geometry.
-- **P2** — OpenRainER: second dataset, confirms the pipeline is not
+- **P0** (OpenMRG): fetch, ingest, retrieve, merge, maps. This is the spine.
+- **P1**: Synthetic benchmark on the real OpenMRG geometry.
+- **P2** (OpenRainER): second dataset, confirms the pipeline is not
   OpenMRG-specific.
 
 If P2 runs out of night, P0+P1 still stand alone as a complete result.
@@ -73,7 +73,7 @@ If P2 runs out of night, P0+P1 still stand alone as a complete result.
 ## Environment
 
 A venv created with `include-system-site-packages = true` breaks here: system `cftime`/`netCDF4` compiled
-against NumPy 1.x collide with the venv's NumPy 2.4.6 — `import netCDF4` fails
+against NumPy 1.x collide with the venv's NumPy 2.4.6: `import netCDF4` fails
 there. Rather than mutate a working environment, this project uses an isolated
 `.venv` at the repo root (already gitignored), pinned to `numpy<2`.
 
@@ -83,6 +83,6 @@ there. Rather than mutate a working environment, this project uses an isolated
 
 ## Non-goals
 
-- Not re-implementing merge algorithms — `mergeplg` is the reference.
+- Not re-implementing merge algorithms: `mergeplg` is the reference.
 - Not a nowcasting study; `projects/spatial_interpolation` covers that.
 - Not touching `projects/spatial_interpolation` or `projects/physics_ml/discovery`.
