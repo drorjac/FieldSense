@@ -1,0 +1,18 @@
+# Main experiment. Clean runs for 3 synthetic dataset seeds and MovieLens-1M; robustness (noise and
+# shilling) on synthetic seed 0 and MovieLens-1M. Every clean run is done before any robustness run.
+name: main
+output_dir: results/runs
+raw_dir: data/raw
+seed: 0                 # model-training seed
+val_frac: 0.1           # time split: last 10 % of events = test window, the 10 % before = validation
+test_frac: 0.1
+val_users: 1500         # validation users sampled for early stopping (speed)
+half_life: 60           # days, time decay of long-term profiles
+recent_days: 30         # window of the recent-popularity baseline
+bpr: {dim: 64, epochs: 30, patience: 3}
+sasrec: {maxlen: 50, dim: 64, blocks: 2, heads: 2, dropout: 0.2, epochs: 25, patience: 4, steps_per_epoch: 100}
+runs:
+  - {source: synthetic, seed: 0, corruptions: [none, noise_0.1, noise_0.3, shilling_0.02]}
+  - {source: synthetic, seed: 1, corruptions: [none]}
+  - {source: synthetic, seed: 2, corruptions: [none]}
+  - {source: movielens, corruptions: [none, noise_0.1, noise_0.3, shilling_0.02]}
