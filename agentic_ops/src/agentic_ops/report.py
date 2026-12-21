@@ -145,19 +145,33 @@ def fig_success(st: pd.DataFrame, pols: list[str], path: Path) -> None:
                   color=INK2)
     ax.set_title("Success rate by policy and condition", loc="left", color=INK)
     style_axes(ax, "x")
-    ax.legend(frameon=False, loc="lower right", fontsize=9)
+    ax.legend(frameon=False, loc="upper center", fontsize=9, ncol=2)  # top rows (noop, random) sit near 0
     savefig(fig, path)
 
 
 def fig_cost(st: pd.DataFrame, pols: list[str], path: Path) -> None:
     sub = st[st.condition == "base"].set_index("policy")
     fig, ax = plt.subplots(figsize=(6.5, 4.2))
-    for pol in (p for p in pols if p in sub.index):
+    shown = [p for p in pols if p in sub.index]
+    xmax = max(float(sub.loc[p, "cost"]) for p in shown) if shown else 1.0
+    # points that sit close together get their labels stacked in a column, joined by leader lines
+    crowded = sorted((p for p in shown if sub.loc[p, "success"] > 0.8 and sub.loc[p, "cost"] < 0.3 * xmax),
+                     key=lambda p: -float(sub.loc[p, "success"]))
+    for pol in shown:
         r = sub.loc[pol]
         ax.errorbar(r.cost, 100 * r.success, xerr=[[r.cost - r.c_lo], [r.c_hi - r.cost]],
                     yerr=[[100 * (r.success - r.s_lo)], [100 * (r.s_hi - r.success)]], fmt="o", color=INK2,
                     ms=6, lw=1, mfc=SERIES[0], mec="white")
-        ax.annotate(pol, (r.cost, 100 * r.success), xytext=(6, 4), textcoords="offset points", fontsize=8, color=INK)
+        if pol in crowded:
+            i = crowded.index(pol)
+            ax.annotate(pol, (r.cost, 100 * r.success), xytext=(0.78 * xmax, 96 - 6.5 * i), textcoords="data",
+                        fontsize=8, color=INK, va="center",
+                        arrowprops={"arrowstyle": "-", "color": INK2, "lw": 0.6, "shrinkA": 2, "shrinkB": 4})
+        elif crowded and r.success > 0.5:  # below-left, away from the leader lines above it
+            ax.annotate(pol, (r.cost, 100 * r.success), xytext=(-8, -14), textcoords="offset points", fontsize=8,
+                        color=INK, ha="right")
+        else:
+            ax.annotate(pol, (r.cost, 100 * r.success), xytext=(6, 4), textcoords="offset points", fontsize=8, color=INK)
     ax.set_xlabel("operational cost per episode (units; base condition)", color=INK2)
     ax.set_ylabel("success rate, %", color=INK2)
     ax.set_title("Success vs cost (base condition)", loc="left", color=INK)
