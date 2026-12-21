@@ -1,0 +1,39 @@
+name: sensor-reasoning
+
+# CI for projects/llm_eval/sensor_reasoning only (shared core + sensor_eval).
+on:
+  push:
+    paths: ["projects/llm_eval/sensor_reasoning/**", ".github/workflows/sensor-reasoning.yml"]
+  pull_request:
+    paths: ["projects/llm_eval/sensor_reasoning/**", ".github/workflows/sensor-reasoning.yml"]
+
+jobs:
+  test:
+    name: ${{ matrix.project }} (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+        project: [core, sensor_eval]
+    defaults:
+      run:
+        working-directory: projects/llm_eval/sensor_reasoning/${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install (no API SDKs, no keys; models are scripted mocks)
+        run: |
+          if [ -f requirements-ci.txt ]; then pip install -r requirements-ci.txt; fi
+          if [ "${{ matrix.project }}" = "core" ]; then pip install -e ".[dev]"; else pip install -e ../core -e ".[dev]"; fi
+      - name: Lint
+        run: ruff check .
+      - name: Type-check
+        run: mypy
+      - name: Tests
+        run: pytest -q
+      - name: Smoke run (make run, offline)
+        if: matrix.project != 'core'
+        run: make run
