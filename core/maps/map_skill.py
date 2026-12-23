@@ -9,6 +9,7 @@ correlation, POD/FAR/CSI) of any two arrays. A map study also needs:
 ``detection``             POD, FAR, CSI at any rain threshold
 ``sample_at_points``      a map at point locations (the cell containing each point)
 ``gauge_point_error``     the scores at independent gauges
+``gauge_event_totals``    each gauge's event total, the map at the gauge against the gauge
 ``skill_table``           all of the above for several maps, on one common sample
 
 Every function scores only where estimate and reference are both finite, inside an
@@ -133,6 +134,38 @@ def gauge_point_error(field: xr.DataArray, gauges: xr.DataArray, wet_threshold: 
     lat, lon = _gauge_coords(gauges)
     est = sample_at_points(field.sel(time=gauges.time), lat, lon)
     return scores(est.values, gauges.transpose("station", "time").values, wet_threshold)
+
+
+def gauge_event_totals(field: xr.DataArray, gauges: xr.DataArray, event,
+                       min_total_mm: float = 1.0) -> pd.DataFrame:
+    """Each gauge's total over each event, the map at the gauge against the gauge.
+
+    ``event`` gives the event of each of ``field``'s time steps. Totals are summed over
+    the steps where both the map (in the gauge's cell) and the gauge have a value.
+    ``rel_error = (total_est - total_gauge) / total_gauge``, NaN where the gauge total is
+    below ``min_total_mm`` (a relative error of a dry gauge says nothing). One row per
+    (station, event) with ``steps, total_est, total_gauge, rel_error``.
+    """
+    ev = pd.Series(np.asarray(event.values if isinstance(event, xr.DataArray) else event).astype(str),
+                   index=pd.DatetimeIndex(field.time.values))
+    lat, lon = _gauge_coords(gauges)
+    est = sample_at_points(field.sel(time=gauges.time), lat, lon).values.astype(float)
+    obs = gauges.transpose("station", "time").values.astype(float)
+    ev_g = ev.reindex(pd.DatetimeIndex(gauges.time.values)).values
+    rows = []
+    for k in dict.fromkeys(ev_g[pd.notna(ev_g)]):
+        sel = ev_g == k
+        e, o = est[:, sel], obs[:, sel]
+        ok = np.isfinite(e) & np.isfinite(o)
+        te, to = np.where(ok, e, 0.0).sum(1), np.where(ok, o, 0.0).sum(1)
+        for i, st in enumerate(gauges.station.values):
+            if not ok[i].any():
+                continue
+            rel = (te[i] - to[i]) / to[i] if to[i] >= min_total_mm else np.nan
+            rows.append({"station": st, "event": k, "steps": int(ok[i].sum()),
+                         "total_est": float(te[i]), "total_gauge": float(to[i]), "rel_error": float(rel)})
+    cols = ["station", "event", "steps", "total_est", "total_gauge", "rel_error"]
+    return pd.DataFrame(rows, columns=cols).set_index(["station", "event"])
 
 
 def skill_table(estimates: dict, ref, event=None, mask=None, gauges: xr.DataArray | None = None,
