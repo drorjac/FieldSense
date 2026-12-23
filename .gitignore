@@ -87,3 +87,6 @@ projects/maps/nyc/results/study/events/
 !projects/nowcasting/multisensor/results/*.csv
 !projects/nowcasting/pysteps/results/*.csv
 !projects/maps/netherlands/results/*.csv
+
+# Supervisor-only project plans (not for the repo)
+docs/pre_projects/workplan_*.docx
