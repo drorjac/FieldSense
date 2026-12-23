@@ -233,3 +233,20 @@ def test_gauge_point_error_and_skill_table():
     assert tab["n"].nunique() == 1 and tab.loc["perfect", "n"] == 6 * 4 * 7
     assert tab["gauge_n"].nunique() == 1
     assert {"pod", "far", "csi", "pcc_step", "gauge_pcc"} <= set(tab.columns)
+
+
+def test_gauge_event_totals():
+    ref, _ = _fields()
+    g = ref.isel(lat=[1, 3], lon=[2, 5]).stack(station=("lat", "lon")).reset_index("station")
+    gauges = xr.DataArray(g.transpose("station", "time").values + 1.0, dims=("station", "time"),
+                          coords={"station": ["s0", "s1", "s2", "s3"], "time": ref.time,
+                                  "lat": ("station", g.lat.values), "lon": ("station", g.lon.values)})
+    event = np.array(["a"] * 3 + ["b"] * 3)
+    t = sk.gauge_event_totals(2 * (ref + 1.0), gauges, event, min_total_mm=0.0)
+    assert len(t) == 8 and set(t.index.get_level_values("event")) == {"a", "b"}
+    np.testing.assert_allclose(t.rel_error, 1.0)                 # map reads twice the gauge
+    assert (t.steps == 3).all()
+    # a missing gauge step drops out of both totals; a dry gauge has no relative error
+    gauges[0, 0] = np.nan
+    t2 = sk.gauge_event_totals(2 * (ref + 1.0), gauges, event, min_total_mm=1e9)
+    assert t2.loc[("s0", "a"), "steps"] == 2 and t2.rel_error.isna().all()
