@@ -34,7 +34,7 @@ opensense = [
     "poligrain>=0.3.1",
     "pycomlink>=0.6",      # wet-antenna models, nearby-link wet/dry
     "mergeplg==0.1.0",     # 0.0.2 on PyPI is a stub; pin the real API
-    "pypwsqc>=0.2.1",      # PWS quality control (core.opensense.pws_qc)
+    "pypwsqc>=0.2.1,<0.3", # PWS quality control (core.opensense.pws_qc); 0.3 changed fz_filter
     "opencv-python-headless",  # pySTEPS Lucas-Kanade; torch is needed for wet_dry.cnn
 ]
 # mergeplg main (new API, RADOLAN, c0_within) - installed *instead of* 0.1.0 it
@@ -43,7 +43,8 @@ opensense = [
 mergeplg-main = ["mergeplg @ git+https://github.com/OpenSenseAction/mergeplg.git@dd380b1ed9b5b6bd38fdb3dfdfcca1659ceb8128"]
 # MRMS radar (core.radar.mrms) decodes GRIB2 with ecCodes; the wheel bundles the library
 mrms = ["eccodes>=2.37"]
-dev = ["pytest"]
+# pynncml (installed by hand) imports pkg_resources, which newer setuptools no longer ships
+dev = ["pytest", "setuptools<81"]
 
 # Only core/ is a package. Projects are scripts and notebooks that import it.
 [tool.setuptools.packages.find]
