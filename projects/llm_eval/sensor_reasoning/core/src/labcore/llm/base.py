@@ -99,7 +99,7 @@ class CachedModel(Model):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._cache: dict[str, dict[str, Any]] = {}
         if self.path.exists():
-            for line in self.path.read_text().splitlines():
+            for line in self.path.read_text(encoding="utf-8").splitlines():
                 if line.strip():
                     rec = json.loads(line)
                     self._cache[rec["key"]] = rec["completion"]
@@ -123,7 +123,7 @@ class CachedModel(Model):
         c = self.inner.generate(messages, max_tokens, stop=stop, item=item, context=context)
         d = asdict(c)
         self._cache[k] = d
-        with self.path.open("a") as f:
+        with self.path.open("a", encoding="utf-8") as f:
             f.write(json.dumps({"key": k, "completion": d}) + "\n")
         return c
 

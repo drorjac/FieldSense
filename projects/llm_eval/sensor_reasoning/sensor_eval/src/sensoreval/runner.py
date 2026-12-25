@@ -91,7 +91,7 @@ def eval_agent(model: Model, item: Item, cfg: RunConfig) -> dict[str, Any]:
 def _done_keys(path: Path) -> set[tuple[str, str, str]]:
     keys: set[tuple[str, str, str]] = set()
     if path.exists():
-        for line in path.read_text().splitlines():
+        for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
                 keys.add((r["model"], r["mode"], r["item_id"]))
@@ -110,16 +110,16 @@ def run(cfg: RunConfig, only_models: list[str] | None = None, limit: int | None 
     out = cfg.run_dir
     out.mkdir(parents=True, exist_ok=True)
     items = suite_from_config(cfg)
-    with (out / "items.jsonl").open("w") as f:
+    with (out / "items.jsonl").open("w", encoding="utf-8") as f:
         for it in items:
             f.write(json.dumps({"canary": CANARY, **it.to_dict()}, default=str) + "\n")
-    (out / "config.json").write_text(cfg.model_dump_json(indent=2))
+    (out / "config.json").write_text(cfg.model_dump_json(indent=2), encoding="utf-8")
     pred_path = out / "predictions.jsonl"
     done = _done_keys(pred_path)
     budget = BudgetTracker(cfg.budget_usd)
     prev_meta = out / "run_meta.json"
     if prev_meta.exists():  # the cap covers the run across resumptions, not each invocation
-        budget.spent_usd = float(json.loads(prev_meta.read_text()).get("spent_usd_total", 0.0))
+        budget.spent_usd = float(json.loads(prev_meta.read_text(encoding="utf-8")).get("spent_usd_total", 0.0))
     meta: dict[str, Any] = {"run": cfg.name, "git_sha": _git_sha(), "python": platform.python_version(),
                             "platform": platform.platform(), "n_items": len(items), "models": {},
                             "budget_cap_usd": cfg.budget_usd, "stopped_by_budget": False}
@@ -142,7 +142,7 @@ def run(cfg: RunConfig, only_models: list[str] | None = None, limit: int | None 
                 for i, it in enumerate(todo):
                     assert model is not None
                     rec = eval_plain(model, it, cfg.max_tokens_plain) if mode == "plain" else eval_agent(model, it, cfg)
-                    with pred_path.open("a") as f:
+                    with pred_path.open("a", encoding="utf-8") as f:
                         f.write(json.dumps(rec, default=str) + "\n")
                     n_done += 1
                     if (i + 1) % 50 == 0:
@@ -162,7 +162,7 @@ def run(cfg: RunConfig, only_models: list[str] | None = None, limit: int | None 
     meta["spent_usd_total"] = round(budget.spent_usd, 4)
     meta["seconds"] = round(time.time() - t_run, 1)
     prev = out / "run_meta.json"
-    history = json.loads(prev.read_text()).get("history", []) if prev.exists() else []
+    history = json.loads(prev.read_text(encoding="utf-8")).get("history", []) if prev.exists() else []
     history.append(meta)
-    prev.write_text(json.dumps({**meta, "history": history}, indent=2, default=str))
+    prev.write_text(json.dumps({**meta, "history": history}, indent=2, default=str), encoding="utf-8")
     return out

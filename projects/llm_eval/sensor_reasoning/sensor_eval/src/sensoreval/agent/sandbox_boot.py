@@ -12,7 +12,11 @@ import os
 import sys
 
 _code_path, _fd, _root = sys.argv[1], int(sys.argv[2]), os.path.realpath(sys.argv[3])
-with open(_code_path) as _f:
+if os.name == "nt":  # Windows passes an inherited handle, not a file descriptor
+    import msvcrt
+
+    _fd = msvcrt.open_osfhandle(_fd, os.O_APPEND)
+with open(_code_path, encoding="utf-8") as _f:
     _code = _f.read()
 
 _ro = tuple(

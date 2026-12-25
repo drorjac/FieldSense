@@ -44,17 +44,17 @@ def load_runs(run_dirs: list[Path]) -> tuple[pd.DataFrame, dict[str, Any]]:
         df = pd.read_json(p, lines=True, dtype=False)
         df["run"] = d.name
         items = {}
-        for line in (d / "items.jsonl").read_text().splitlines():
+        for line in (d / "items.jsonl").read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
             items[r["item_id"]] = r
         df["correct_judged"] = df["correct"]
         js = d / "judge_summary.json"
         if js.exists():
-            summ = json.loads(js.read_text())
+            summ = json.loads(js.read_text(encoding="utf-8"))
             summ["run"] = d.name
             extra["judge"].append(summ)
             if summ.get("used"):
-                jrecs = [json.loads(x) for x in (d / "judge.jsonl").read_text().splitlines() if x.strip()]
+                jrecs = [json.loads(x) for x in (d / "judge.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
                 rec = {(j["model"], j["mode"], j["item_id"]): j["judge_pred"] for j in jrecs if j["role"] == "extraction"}
                 fix = []
                 for r in df.itertuples():
@@ -63,7 +63,7 @@ def load_runs(run_dirs: list[Path]) -> tuple[pd.DataFrame, dict[str, Any]]:
                 df["correct_judged"] = fix
         m = d / "run_meta.json"
         if m.exists():
-            extra["meta"].append(json.loads(m.read_text()))
+            extra["meta"].append(json.loads(m.read_text(encoding="utf-8")))
         frames.append(df)
     if not frames:
         raise FileNotFoundError("no predictions found in " + ", ".join(map(str, run_dirs)))
@@ -497,8 +497,8 @@ def build_report(run_dirs: list[Path], out_dir: Path, n_boot: int = 2000) -> dic
           It cannot detect memorisation of the OpenMesh data itself.
         - Small local models with greedy decoding; results do not transfer to frontier models without rerunning.
         """)]
-    (out_dir / "report.md").write_text("\n".join(md))
-    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, default=str))
+    (out_dir / "report.md").write_text("\n".join(md), encoding="utf-8")
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
     if len(lb):
         lb.to_csv(out_dir / "leaderboard.csv", index=False)
     if len(gaps):

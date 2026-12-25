@@ -32,6 +32,7 @@ import pandas as pd
 import torch
 import xarray as xr
 
+from core.device import device_of, pick_device
 from core.events import detect_events
 from core.opensense.networks import NETWORKS
 from core.scientific_packages.pynncml_rnn import RegressionLoss
@@ -186,7 +187,7 @@ def to_rain(r_hat: torch.Tensor, p: torch.Tensor, cfg: Config, gate: float = 0.5
 
 
 def losses(model, batch, cfg: Config, est_loss, det_loss):
-    X, M, Y, W = batch
+    X, M, Y, W = (t.to(device_of(model)) for t in batch)
     r_hat, p = forward(model, X, M)
     y = torch.log1p(Y) if cfg.log_target else Y
     le = est_loss(r_hat[W][None], y[W][None])
@@ -194,14 +195,16 @@ def losses(model, batch, cfg: Config, est_loss, det_loss):
     return le, ld
 
 
-def train(networks, cfg: Config, name: str) -> tuple:
-    """Train on ``networks``; keep the best validation state; save to DATA_DIR/models/<name>."""
+def train(networks, cfg: Config, name: str, device: str = "auto") -> tuple:
+    """Train on ``networks``; keep the best validation state; save to DATA_DIR/models/<name>.
+
+    ``device``: see ``core.device``."""
     import scipy.stats
 
     t_start = time.time()
     datas = [NetData.load(n, cfg.target, cfg.min_link_valid, cfg.physics, cfg.neighbours) for n in networks]
     norm = normalization(datas)
-    model = build_model(cfg, norm, datas[0].X.shape[-1], datas[0].M.shape[-1])
+    model = build_model(cfg, norm, datas[0].X.shape[-1], datas[0].M.shape[-1]).to(pick_device(device))
     ytr = np.concatenate([d.y[:, d.part == 0][np.isfinite(d.y[:, d.part == 0])] for d in datas])
     ytr = np.log1p(ytr) if cfg.log_target else ytr
     gamma = float(scipy.stats.expon.fit(ytr)[1])
@@ -261,15 +264,15 @@ def train(networks, cfg: Config, name: str) -> tuple:
     return model, history
 
 
-def load(name: str):
-    """A trained model, its config and networks."""
+def load(name: str, device: str = "auto"):
+    """A trained model (on ``device``), its config and networks."""
     out = DATA_DIR / "models" / name
     meta = json.loads((out / "config.json").read_text())
     cfg = Config(**meta["config"])
     norm = dict(np.load(out / "norm.npz"))
     model = build_model(cfg, norm, len(norm["mean_dynamic"]), len(norm["mean_metadata"]))
-    model.load_state_dict(torch.load(out / "model.pt"))
-    model.eval()
+    model.load_state_dict(torch.load(out / "model.pt", map_location="cpu"))
+    model.to(pick_device(device)).eval()
     return model, cfg, meta
 
 
@@ -277,13 +280,14 @@ def heads(model, d: NetData, chunk: int = 2000) -> tuple:
     """Both heads for every link and hour, running through the whole record."""
     r = np.zeros(d.y.shape, "float32")
     p = np.zeros(d.y.shape, "float32")
+    dev = device_of(model)
     with torch.no_grad():
-        M = torch.as_tensor(d.M)
+        M = torch.as_tensor(d.M, device=dev)
         state = model.init_state(batch_size=d.X.shape[0])
         for t0 in range(0, d.X.shape[1], chunk):
-            o, state = model(torch.as_tensor(d.X[:, t0:t0 + chunk]), M, state)
-            r[:, t0:t0 + chunk] = o[..., 0].numpy()
-            p[:, t0:t0 + chunk] = o[..., 1].numpy()
+            o, state = model(torch.as_tensor(d.X[:, t0:t0 + chunk], device=dev), M, state)
+            r[:, t0:t0 + chunk] = o[..., 0].cpu().numpy()
+            p[:, t0:t0 + chunk] = o[..., 1].cpu().numpy()
     return r, p
 
 

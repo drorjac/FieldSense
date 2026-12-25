@@ -1,0 +1,6 @@
+model,PGD-40,PGD-200 x 3,one step,eps 30 dB,exact
+power law,0.33796,0.33796,0.33796,1,0.33796
+GRU,0.38426,0.38426,0.36111,1,
+hybrid,0.32057,0.311,0.32057,1,
+hybrid + augmentation,0.36967,0.36967,0.35545,1,
+hybrid + adversarial training,0.3445,0.3445,0.3445,1,
