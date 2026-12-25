@@ -1,0 +1,16 @@
+model,seed,mean_change,max_change
+power law,0,0,0
+power law,1,0,0
+power law,2,0,0
+GRU,0,9.8745e-08,1.9073e-06
+GRU,1,7.5102e-08,1.9073e-06
+GRU,2,9.656e-08,1.9073e-06
+hybrid,0,0.18718,0.35128
+hybrid,1,0.065808,0.38634
+hybrid,2,0.051727,0.2554
+hybrid + augmentation,0,0.14041,0.60058
+hybrid + augmentation,1,0.069782,0.72475
+hybrid + augmentation,2,0.056657,0.55723
+hybrid + adversarial training,0,0.12411,0.86271
+hybrid + adversarial training,1,0.072017,0.46357
+hybrid + adversarial training,2,0.064504,0.49202
