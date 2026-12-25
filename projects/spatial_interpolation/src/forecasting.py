@@ -32,6 +32,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 
+from core.device import pick_device
+
 
 # --------------------------------------------------------------------------
 # datasets
@@ -101,8 +103,10 @@ SimpleMamba = GRUForecaster          # the notebook's name for the same model
 
 
 def train(model, x_tr, y_tr, x_val, y_val, lr: float, batch_size: int, epochs: int,
-          seed: int = 42, device: str = "cpu") -> dict:
-    """Adam on MSE with gradient clipping at 1; model left at its best-val state."""
+          seed: int = 42, device: str = "auto") -> dict:
+    """Adam on MSE with gradient clipping at 1; model left at its best-val state, on ``device``
+    (see ``core.device``)."""
+    device = pick_device(device)
     torch.manual_seed(seed)
     model.to(device)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
@@ -137,13 +141,14 @@ def train(model, x_tr, y_tr, x_val, y_val, lr: float, batch_size: int, epochs: i
 
 
 def train_grid(factory, splits: dict, lookback: int, horizons, hp: dict, epochs: int,
-               seed: int = 42) -> dict:
+               seed: int = 42, device: str = "auto") -> dict:
     """Single-step models per horizon and one multi-horizon model, on test.
 
     ``splits`` is ``{"train": maps, "val": maps, "test": maps}`` of one input
     map type; ``factory(n_horizons)`` builds a model. Returns
     ``{"single": {h: (N_h, H, W)}, "multi": {h: (N, H, W)}, "histories": ...}``.
     """
+    device = pick_device(device)
     out = {"single": {}, "multi": {}, "histories": {}}
     for h in horizons:
         x_tr, y_tr = windows(splits["train"], lookback, h)
@@ -151,17 +156,17 @@ def train_grid(factory, splits: dict, lookback: int, horizons, hp: dict, epochs:
         x_te, _ = windows(splits["test"], lookback, h)
         model = factory(1)
         out["histories"][f"single_{h}"] = train(model, x_tr, y_tr, x_va, y_va,
-                                                hp["lr"], hp["batch_size"], epochs, seed)
+                                                hp["lr"], hp["batch_size"], epochs, seed, device)
         with torch.no_grad():
-            out["single"][h] = model.eval()(x_te).numpy()
+            out["single"][h] = model.eval()(x_te.to(device)).cpu().numpy()
     x_tr, y_tr = multi_windows(splits["train"], lookback, horizons)
     x_va, y_va = multi_windows(splits["val"], lookback, horizons)
     x_te, _ = multi_windows(splits["test"], lookback, horizons)
     model = factory(len(horizons))
     out["histories"]["multi"] = train(model, x_tr, y_tr, x_va, y_va,
-                                      hp["lr"], hp["batch_size"], epochs, seed)
+                                      hp["lr"], hp["batch_size"], epochs, seed, device)
     with torch.no_grad():
-        pred = model.eval()(x_te).numpy()
+        pred = model.eval()(x_te.to(device)).cpu().numpy()
     out["multi"] = {h: pred[:, k] for k, h in enumerate(horizons)}
     return out
 

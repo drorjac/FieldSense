@@ -152,7 +152,7 @@ class HourlyRNN:
             rnn_input_size=len(norm["mean_dynamic"]), rnn_n_features=self.cfg["rnn_n_features"],
             metadata_input_size=len(norm["mean_metadata"]),
             metadata_n_features=self.cfg["metadata_n_features"], pretrained=False)
-        self.model.load_state_dict(torch.load(self.dir / "model.pt"))
+        self.model.load_state_dict(torch.load(self.dir / "model.pt", map_location="cpu"))
         self.model.eval()
 
     def estimate(self, links: xr.Dataset, start=None) -> xr.DataArray:

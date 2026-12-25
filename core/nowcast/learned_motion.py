@@ -26,7 +26,7 @@ smoothly. Batches are rotated by multiples of 90 deg and flipped, with the
 target vectors rotated alike, so no direction is preferred.
 
     from core.nowcast import learned_motion as lm
-    model = lm.train(n_sequences=600)              # minutes on a CPU
+    model = lm.train(n_sequences=600)              # minutes on a CPU; device="gpu" to use one
     lm.save(model, "learned_motion.pt")
     v = lm.motion(rate, model)                     # (2, y, x) pixels per step
 """
@@ -186,13 +186,18 @@ def _augment(x, y, k: int, flip: bool, *fields):
 
 def train(n_sequences: int = 600, epochs: int = 25, batch: int = 32, lr: float = 2e-3, seed: int = 0,
           data=None, val_frac: float = 0.1, verbose: bool = True, threads: int = 4,
-          prior: Optional[str] = None):
+          prior: Optional[str] = None, device: str = "auto"):
     """Simulate a training set (or use ``data=(X, Y)``) and fit the network; returns it.
 
     ``prior="LK"``: the network also gets the Lucas-Kanade field of its inputs and learns only
     the correction to it (``data`` may then carry the priors as a third array).
+
+    ``device``: see ``core.device``. The trained network comes back on the CPU.
     """
     import torch
+
+    from core.device import pick_device
+    dev = pick_device(device)
     torch.manual_seed(seed)
     # training needs no pysteps, so torch may have its own thread pool here (see run scripts)
     torch.set_num_threads(threads)
@@ -201,8 +206,8 @@ def train(n_sequences: int = 600, epochs: int = 25, batch: int = 32, lr: float =
     P = (data[2] if len(data) > 2 else prior_fields(X, prior, verbose)) if prior else np.zeros_like(Y)
     n_val = max(1, int(len(X) * val_frac))
     Xt, Yt, Pt = (torch.from_numpy(a[n_val:]) for a in (X, Y, P))
-    Xv, Yv, Pv = (torch.from_numpy(a[:n_val]) for a in (X, Y, P))
-    net = _net(prior=prior)
+    Xv, Yv, Pv = (torch.from_numpy(a[:n_val]).to(dev) for a in (X, Y, P))
+    net = _net(prior=prior).to(dev)
     opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
     gen = torch.Generator().manual_seed(seed)
@@ -221,7 +226,7 @@ def train(n_sequences: int = 600, epochs: int = 25, batch: int = 32, lr: float =
             idx = perm[s:s + batch]
             k = int(torch.randint(0, 4, (1,), generator=gen))
             flip = bool(torch.randint(0, 2, (1,), generator=gen))
-            x, y, p = _augment(Xt[idx], Yt[idx], k, flip, Pt[idx])
+            x, y, p = _augment(Xt[idx].to(dev), Yt[idx].to(dev), k, flip, Pt[idx].to(dev))
             opt.zero_grad()
             loss = loss_fn(net(x, p), y, x)
             loss.backward()
@@ -236,7 +241,7 @@ def train(n_sequences: int = 600, epochs: int = 25, batch: int = 32, lr: float =
         if verbose:
             print(f"  epoch {ep + 1:2d}  train {tot / len(Xt):.3f}  val {vl:.3f} px/step", flush=True)
     net.load_state_dict(best_state)
-    net.eval()
+    net.cpu().eval()
     net.val_loss = best
     return net
 
@@ -248,7 +253,7 @@ def save(net, path):
 
 def load(path):
     import torch
-    d = torch.load(path, weights_only=True)
+    d = torch.load(path, map_location="cpu", weights_only=True)
     if "state" not in d:                         # a bare state dict: no prior
         d = {"state": d, "prior": None}
     net = _net(prior=d["prior"])
@@ -295,6 +300,9 @@ def motion(rate: np.ndarray, net) -> np.ndarray:
     Any grid size works: the field is padded to a multiple of 4 by reflection and cropped.
     """
     import torch
+
+    from core.device import device_of
+    dev = device_of(net)
     r = np.asarray(rate[-N_PAST:], dtype=float)
     x = transform(r)
     ny, nx = x.shape[1:]
@@ -303,7 +311,7 @@ def motion(rate: np.ndarray, net) -> np.ndarray:
     p = None
     if net.prior:
         p = np.pad(prior_motion(r, net.prior), ((0, 0), (0, py), (0, px)), mode="edge")
-        p = torch.from_numpy(p[None].astype(np.float32))
+        p = torch.from_numpy(p[None].astype(np.float32)).to(dev)
     with torch.no_grad():
-        v = net(torch.from_numpy(x[None].astype(np.float32)), p)[0].numpy()
+        v = net(torch.from_numpy(x[None].astype(np.float32)).to(dev), p)[0].cpu().numpy()
     return v[:, :ny, :nx].astype(float)

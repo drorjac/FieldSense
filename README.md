@@ -198,6 +198,24 @@ version of `mergeplg`, which replaces the released 0.1.0; they run in a second e
 `.venv-mergeplg-main`, set up as described in
 [`projects/maps/archive_pipeline/README.md`](projects/maps/archive_pipeline/README.md).
 
+## Running on a GPU
+
+Nothing here needs a GPU, and the networks that train can use one. The default, `auto`, takes an NVIDIA
+card if PyTorch sees one and it passes a short self-test, and the CPU otherwise. To choose:
+
+```bash
+FIELDSENSE_DEVICE=gpu python projects/physics_ml/discovery/src/robustness.py --quick   # NVIDIA, else Apple
+FIELDSENSE_DEVICE=cpu python ...                                                       # force the CPU
+```
+
+In PowerShell, set `$env:FIELDSENSE_DEVICE = "gpu"` first. From Python, pass `device=` to the training function
+(`"auto"`, `"gpu"`, `"cuda:1"`, `"mps"`, `"cpu"`). The choice is made in one place, [`core/device.py`](core/device.py).
+
+- On Windows, plain `pip install torch` gives a CPU-only build: pick a CUDA build at
+  [pytorch.org](https://pytorch.org/get-started/locally/). Check with `python -c "import torch; print(torch.cuda.is_available())"`.
+- The published results were computed on CPUs. A GPU run agrees closely, not bit for bit.
+- Most networks here are small, so a GPU helps mainly with larger data, batches or grids.
+
 ## Tests
 
 ```bash

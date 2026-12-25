@@ -289,6 +289,7 @@ class Data:
 
 def _loss(pred, y, m):
     import torch
+    y, m = (torch.as_tensor(a, device=pred.device) for a in (y, m))
     w = m * (1.0 + torch.expm1(y).clamp(max=50.0))
     return (w * (pred - y) ** 2).sum() / w.sum().clamp(min=1.0)
 
@@ -296,10 +297,13 @@ def _loss(pred, y, m):
 def _forward(model, X, base, pad):
     import torch
     import torch.nn.functional as F
+
+    from core.device import device_of
+    dev = device_of(model)
     ny, nx = X.shape[-2:]
-    out = model(F.pad(torch.as_tensor(X), pad))[..., :ny, :nx]
+    out = model(F.pad(torch.as_tensor(X, device=dev), pad))[..., :ny, :nx]
     if base is not None:
-        out = out + torch.as_tensor(base)
+        out = out + torch.as_tensor(base, device=dev)
     return out
 
 
@@ -330,8 +334,12 @@ def _crop(arrs, size: int, area_box, rng):
     return [None if a is None else np.ascontiguousarray(a[..., i0:i0 + size, j0:j0 + size]) for a in arrs]
 
 
-def train_one(network: str, name: str, refresh: bool = False, threads: int = 2, variant: str = "plain") -> dict:
+def train_one(network: str, name: str, refresh: bool = False, threads: int = 2, variant: str = "plain",
+              device: str = "auto") -> dict:
+    """Train one model; ``device`` as in ``core.device`` (parallel trainings share one GPU)."""
     import torch
+
+    from core.device import pick_device
     torch.set_num_threads(threads)
     torch.manual_seed(SEED)
     np.random.seed(SEED)
@@ -349,7 +357,7 @@ def train_one(network: str, name: str, refresh: bool = False, threads: int = 2, 
     d_tr = Data(cube, name, tr, ex_tr)
     d_va = Data(cube, name, va, ex_va, norm=d_tr.norm)
     c_in = d_tr.raw(0)[0].shape[0]
-    model = build_model(c_in)
+    model = build_model(c_in).to(pick_device(device))
     aug = variant == "aug"
     ii, jj = np.nonzero(cube.area)
     area_box = (ii.min(), ii.max(), jj.min(), jj.max())
@@ -373,7 +381,7 @@ def train_one(network: str, name: str, refresh: bool = False, threads: int = 2, 
             if aug:
                 X, Y, Mk, base = _flip([X, Y, Mk, base], rng.random() < 0.5, rng.random() < 0.5)
             pred = _forward(model, X, base, pad)
-            loss = _loss(pred, torch.as_tensor(Y), torch.as_tensor(Mk))
+            loss = _loss(pred, Y, Mk)
             opt.zero_grad()
             loss.backward()
             opt.step()
@@ -384,8 +392,7 @@ def train_one(network: str, name: str, refresh: bool = False, threads: int = 2, 
             for b in range(0, va.size, 64):
                 ks = np.arange(b, min(va.size, b + 64))
                 X, Y, Mk = d_va.batch(ks)
-                vl.append(float(_loss(_forward(model, X, d_va.base(ks), pad), torch.as_tensor(Y),
-                                      torch.as_tensor(Mk))) * ks.size)
+                vl.append(float(_loss(_forward(model, X, d_va.base(ks), pad), Y, Mk)) * ks.size)
         v = float(np.sum(vl) / va.size)
         hist["train"].append(float(np.mean(tl)))
         hist["val"].append(v)
@@ -475,6 +482,8 @@ def _predict_raw(network: str, name: str, idx: np.ndarray, extrap: np.ndarray | 
     """``(issue, lead, y, x)`` raw network output as rain rates (mm/h)."""
     import sys
     import torch
+
+    from core.device import pick_device
     if "cv2" in sys.modules or "pysteps" in sys.modules:
         torch.set_num_threads(1)        # multi-threaded torch after OpenCV crashes on macOS
     d = model_dir(network, name, chosen_variant(network, name))
@@ -483,7 +492,8 @@ def _predict_raw(network: str, name: str, idx: np.ndarray, extrap: np.ndarray | 
     data = Data(cube, name, idx, extrap, norm=norm)
     c_in = data.raw(0)[0].shape[0]
     model = build_model(c_in)
-    model.load_state_dict(torch.load(d / "model.pt"))
+    model.load_state_dict(torch.load(d / "model.pt", map_location="cpu"))
+    model.to(pick_device())
     model.eval()
     pad = _pad(cube.grid.shape)
     out = []
@@ -491,7 +501,7 @@ def _predict_raw(network: str, name: str, idx: np.ndarray, extrap: np.ndarray | 
         for b in range(0, idx.size, 64):
             ks = np.arange(b, min(idx.size, b + 64))
             X, _, _ = data.batch(ks)
-            out.append(np.expm1(_forward(model, X, data.base(ks), pad).numpy().clip(0, 6)))
+            out.append(np.expm1(_forward(model, X, data.base(ks), pad).cpu().numpy().clip(0, 6)))
     return np.concatenate(out).astype("float32")
 
 
