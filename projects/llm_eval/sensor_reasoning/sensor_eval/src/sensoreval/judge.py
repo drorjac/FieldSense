@@ -80,8 +80,8 @@ def build_judge(cfg: RunConfig, budget: BudgetTracker) -> Model:
 
 
 def run_judge(cfg: RunConfig, run_dir: Path) -> dict[str, Any]:
-    preds = [json.loads(x) for x in (run_dir / "predictions.jsonl").read_text().splitlines() if x.strip()]
-    items = {json.loads(x)["item_id"]: json.loads(x) for x in (run_dir / "items.jsonl").read_text().splitlines()}
+    preds = [json.loads(x) for x in (run_dir / "predictions.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    items = {json.loads(x)["item_id"]: json.loads(x) for x in (run_dir / "items.jsonl").read_text(encoding="utf-8").splitlines()}
     unparsed = [r for r in preds if not r["parsed"]]
     parsed = [r for r in preds if r["parsed"]]
     rng = rng_for("judge-validation", cfg.name)
@@ -110,10 +110,10 @@ def run_judge(cfg: RunConfig, run_dir: Path) -> dict[str, Any]:
         "n_unparsed": len(unparsed), "n_recovered": sum(o["judge_pred"] is not None for o in out if o["role"] == "extraction"),
         "used": bool(agree) and agreement >= cfg.judge.min_agreement, "min_agreement": cfg.judge.min_agreement,
     }
-    with (run_dir / "judge.jsonl").open("w") as f:
+    with (run_dir / "judge.jsonl").open("w", encoding="utf-8") as f:
         for o in out:
             f.write(json.dumps(o, default=str) + "\n")
-    (run_dir / "judge_summary.json").write_text(json.dumps(summary, indent=2))
+    (run_dir / "judge_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
 
 

@@ -30,14 +30,14 @@ class JsonlStore:
         return self.key(rec) in self.done
 
     def append(self, rec: dict[str, Any]) -> None:
-        with self.path.open("a") as f:
+        with self.path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec, default=_jsonable) + "\n")
         self.done.add(self.key(rec))
 
     def __iter__(self) -> Iterator[dict[str, Any]]:
         if not self.path.exists():
             return
-        for line in self.path.read_text().splitlines():
+        for line in self.path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 yield json.loads(line)
 
@@ -64,5 +64,5 @@ def write_run_meta(run_dir: str | Path, config: dict[str, Any], extra: dict[str,
     p.parent.mkdir(parents=True, exist_ok=True)
     meta = {"config": config, "git_commit": git_commit(), "python": sys.version.split()[0],
             "platform": platform.platform(), "finished_at": time.strftime("%Y-%m-%d %H:%M:%S"), **(extra or {})}
-    p.write_text(json.dumps(meta, indent=2, default=_jsonable))
+    p.write_text(json.dumps(meta, indent=2, default=_jsonable), encoding="utf-8")
     return p

@@ -24,7 +24,7 @@ W = 36
 
 @lru_cache(maxsize=1)
 def load_windows() -> pd.DataFrame:
-    text = resources.files("sensoreval.data").joinpath("openmesh_windows.csv").read_text()
+    text = resources.files("sensoreval.data").joinpath("openmesh_windows.csv").read_text(encoding="utf-8")
     return pd.read_csv(io.StringIO(text), comment="#")
 
 
