@@ -8,6 +8,7 @@ import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 BOOT = Path(__file__).with_name("sandbox_boot.py")
 MAX_OUT = 2000
@@ -44,6 +45,19 @@ def _limits(cpu_s: int) -> None:  # runs in the child before exec
     resource.setrlimit(resource.RLIMIT_FSIZE, (10 * 2**20, 10 * 2**20))
 
 
+def _platform_args(fd: int, cpu_s: int) -> tuple[int, dict[str, Any]]:
+    """How the child inherits the audit log: (value passed on argv, extra subprocess arguments).
+
+    Windows has no rlimits, so there only the wall-clock timeout bounds the child."""
+    if sys.platform == "win32":
+        import msvcrt
+
+        handle = msvcrt.get_osfhandle(fd)
+        os.set_handle_inheritable(handle, True)
+        return handle, {"startupinfo": subprocess.STARTUPINFO(lpAttributeList={"handle_list": [handle]})}
+    return fd, {"pass_fds": (fd,), "preexec_fn": lambda: _limits(cpu_s)}
+
+
 class Sandbox:
     """A working directory with the task files. Each `run` executes one code block in a fresh process."""
 
@@ -51,27 +65,29 @@ class Sandbox:
         self._tmp = tempfile.TemporaryDirectory(prefix="sensoreval_sbx_")
         self.root = Path(self._tmp.name) / "work"
         self.root.mkdir()
-        self.aux = Path(self._tmp.name) / "aux"
+        self.aux = Path(self._tmp.name) / "runner"
         self.aux.mkdir()
         for name, content in files.items():
-            (self.root / name).write_text(content)
+            (self.root / name).write_text(content, encoding="utf-8")
         self.timeout_s = timeout_s
         self._n = 0
 
     def run(self, code: str) -> ExecResult:
         self._n += 1
         code_file = self.aux / f"code_{self._n}.py"
-        code_file.write_text(code)
+        code_file.write_text(code, encoding="utf-8")
         log_file = self.aux / f"audit_{self._n}.log"
         fd = os.open(log_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         env = {"PATH": "/usr/bin:/bin", "HOME": str(self.root), "PYTHONHASHSEED": "0", "OMP_NUM_THREADS": "1",
                "OPENBLAS_NUM_THREADS": "1", "MPLBACKEND": "Agg", "LANG": "C.UTF-8"}  # no API keys inherited
+        if sys.platform == "win32":  # Python does not start on Windows without it
+            env["SYSTEMROOT"] = os.environ.get("SYSTEMROOT", r"C:\Windows")
+        log_ref, extra = _platform_args(fd, int(self.timeout_s) + 1)
         timed_out = False
         try:
             p = subprocess.run(
-                [sys.executable, "-I", str(BOOT), str(code_file), str(fd), str(self.root)],
-                cwd=self.root, env=env, capture_output=True, text=True, timeout=self.timeout_s,
-                pass_fds=(fd,), preexec_fn=lambda: _limits(int(self.timeout_s) + 1),
+                [sys.executable, "-I", str(BOOT), str(code_file), str(log_ref), str(self.root)],
+                cwd=self.root, env=env, capture_output=True, text=True, timeout=self.timeout_s, **extra,
             )
             stdout, stderr, rc = p.stdout, p.stderr, p.returncode
         except subprocess.TimeoutExpired as e:
@@ -80,7 +96,7 @@ class Sandbox:
         finally:
             os.close(fd)
         opened, denied = [], []
-        for line in log_file.read_text().splitlines():
+        for line in log_file.read_text(encoding="utf-8").splitlines():
             parts = line.split("\t")
             if parts[0] == "open":
                 opened.append(f"{parts[2]}:{parts[1]}")
