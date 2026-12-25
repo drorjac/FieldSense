@@ -21,6 +21,10 @@ physics-aware method finds what the physics says is there:
 - **SINDy recovers the velocity from exact fields** (13.7 / 4.9 km/h for
   14 / 5) **and fails through a CML network** (4.1 / 0.0): interpolation
   smooths away the gradients advection lives in.
+- **The hybrid is as fragile as the power law inside it.** Quantization to 1 dB is mild (RMSE 0.28 to 0.61 mm/h);
+  a constant 1 dB offset or wet antenna costs 1.7-2.2. Lowering the signal by 1 dB hides about a third of the rain in
+  both models, and neither augmentation nor adversarial training stops an optimised attack from doing so
+  (`notebooks/robustness.ipynb`).
 
 ## Quick start
 
@@ -44,6 +48,7 @@ physics_ml/
 │   ├── rain_simulator.py     # synthetic attenuation: ITU-R P.838-3, AR(1) rain, noise
 │   ├── hybrid_nn.py          # learnable power-law branch, GRU branch, fusion gate
 │   ├── hybrid_training.py    # staged vs joint training, tracking gate and learned (k, alpha)
+│   ├── robustness.py         # corruptions, PGD attacks and defences for the retrieval
 │   ├── mixing.py             # six ways to combine a physics and a data estimate
 │   ├── training_utils.py     # training loops, device selection, curves
 │   ├── data_analysis.py      # dataset generation and inspection
@@ -53,11 +58,12 @@ physics_ml/
 │   └── discover_advection.py # SINDy: recover rain-field advection
 ├── notebooks/
 │   ├── hybrid_retrieval.ipynb        # start here
+│   ├── robustness.ipynb              # noise shapes, quantization, sensor faults and attacks
 │   ├── 01_sindy_basics.ipynb         # SINDy on the Lorenz system (tutorial)
 │   ├── 02_pysr_basics.ipynb          # symbolic regression (tutorial)
 │   └── TUTORIALS.md
 ├── results/                  # discover_*.json/png, training_curves.png
-└── tests/test_physics_ml.py
+└── tests/                    # test_physics_ml.py, test_robustness.py
 ```
 
 ## Why each method is here

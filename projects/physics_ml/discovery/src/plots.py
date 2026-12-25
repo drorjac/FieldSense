@@ -77,3 +77,72 @@ def training_histories(results: dict, itu: tuple):
     axes[2].legend()
     fig.tight_layout()
     return fig
+
+
+# ------------------------------------------------------------------ robustness
+_MODEL_STYLE = {"power law": (vs.INK_PRIMARY, "--"), "GRU": (vs.INK_MUTED, "-"),
+                "hybrid": (vs.SERIES["stratiform"], "-"),
+                "hybrid + augmentation": (vs.SERIES["convective"], "-"),
+                "hybrid + adversarial training": (vs.SERIES["frontal"], "-")}
+
+
+def _curves(ax, t: pd.DataFrame, x: str, y: str, models, clean: pd.Series | None = None):
+    """Mean over seeds, with the range between seeds shaded; ``clean`` adds the point at zero."""
+    for name in models:
+        color, ls = _MODEL_STYLE[name]
+        g = t[t.model == name].groupby(x)[y].agg(["mean", "min", "max"])
+        if clean is not None:
+            g.loc[0.0] = [clean[name]] * 3
+            g = g.sort_index()
+        ax.plot(g.index, g["mean"], color=color, ls=ls, lw=1.8, marker="o", ms=4, label=name)
+        ax.fill_between(g.index, g["min"], g["max"], color=color, alpha=0.12, lw=0)
+
+
+def _legend_below(fig, ax, ncol):
+    h, lab = ax.get_legend_handles_labels()
+    fig.legend(h, lab, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=ncol, frameon=False, fontsize=9)
+
+
+def corruption_curves(table: pd.DataFrame, kinds, y="rmse", ylabel="RMSE (mm/h)", ncols=4):
+    """One panel per corruption, all models, error against severity. Same y axis throughout."""
+    clean = table[table.corruption == "clean"].groupby("model")[y].mean()
+    nrows = -(-len(kinds) // ncols)
+    fig, axes = plt.subplots(nrows, ncols, figsize=(3.2 * ncols, 2.7 * nrows), sharey=True, squeeze=False)
+    for ax, kind in zip(axes.flat, kinds):
+        _curves(ax, table[table.corruption == kind], "level", y, _MODEL_STYLE, clean)
+        ax.set_title(kind.replace("_", " "), fontsize=10)
+        ax.set_xlabel("fraction lost" if kind == "missing" else "level (dB)")
+    for ax in axes[:, 0]:
+        ax.set_ylabel(ylabel)
+    for ax in axes.flat[len(kinds):]:
+        ax.axis("off")
+    fig.tight_layout()
+    _legend_below(fig, axes[0][0], 5)
+    return fig
+
+
+def attack_curves(table: pd.DataFrame, y="hidden", ylabel="share of rain hidden",
+                  attacks=("random", "lowered", "PGD, hide rain")):
+    """One panel per attack at the same budgets, so the panels can be compared directly."""
+    fig, axes = plt.subplots(1, len(attacks), figsize=(3.8 * len(attacks), 3.2), sharey=True, squeeze=False)
+    for ax, a in zip(axes[0], attacks):
+        _curves(ax, table[table.attack == a], "eps_db", y, _MODEL_STYLE)
+        ax.set(title=a, xlabel="largest change per sample (dB)")
+    axes[0][0].set_ylabel(ylabel)
+    fig.tight_layout()
+    _legend_below(fig, axes[0][0], 5)
+    return fig
+
+
+def attacked_window(rain, x, x_adv, before: float, after: float):
+    """One window: the true rain, the reported signal before and after the attack."""
+    t = np.arange(-len(x) + 1, 1)
+    fig, (a, b) = plt.subplots(2, 1, figsize=(8, 4.2), sharex=True, height_ratios=(1, 1.6))
+    a.plot(t, rain, color=vs.INK_PRIMARY, lw=1.6)
+    a.set(ylabel="true rain\n(mm/h)")
+    b.plot(t, x, color=vs.SERIES["stratiform"], label=f"reported: hybrid reads {before:.1f} mm/h")
+    b.plot(t, x_adv, color=vs.SERIES["convective"], label=f"attacked: hybrid reads {after:.1f} mm/h")
+    b.set(ylabel="attenuation (dB)", xlabel="minutes before the estimate")
+    b.legend(fontsize=9)
+    fig.tight_layout()
+    return fig

@@ -1,0 +1,19 @@
+{
+  "freq_ghz": 38.0,
+  "length_km": 1.5,
+  "seq_len": 48,
+  "n_train": 6000,
+  "n_test": 3000,
+  "noise_db": 0.1,
+  "hidden": 32,
+  "epochs": 25,
+  "batch": 128,
+  "lr": 0.003,
+  "train_eps_db": 1.0,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "wet_mm_h": 2.0
+}
