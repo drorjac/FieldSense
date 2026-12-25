@@ -9,6 +9,7 @@ script or notebook, with no `sys.path` edits.
 ```
 core/
 ├── itu_p838.py              # ITU-R P.838-3 rain attenuation (k, alpha) tables
+├── device.py                # CPU or GPU, for every network that trains
 ├── viz_style.py             # shared palette and matplotlib defaults
 ├── geo.py                   # lat/lon Domain and MRMS-aligned Grid; NYC and OpenMesh domains
 ├── asos.py                  # NWS ASOS reports from IEM: hourly rain, present weather (rain/snow/mix)

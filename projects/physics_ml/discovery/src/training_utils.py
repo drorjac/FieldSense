@@ -9,39 +9,17 @@ import numpy as np
 import matplotlib.pyplot as plt
 from typing import Dict, Any
 
+from core.device import gpu_ok
 from hybrid_nn import create_hybrid_model, SimpleTrainer
-
-
-_GPU_OK = {}
-
-
-def gpu_ok(name):
-    """True if `name` (cuda / mps) is present AND passes a tiny forward/backward
-    self-test that matches the CPU result. Cached per process. Catches the
-    "is_built but broken" cases, e.g. torch >= 2.9 MPS on macOS 13."""
-    if name not in _GPU_OK:
-        ok = False
-        try:
-            present = (torch.cuda.is_available() if name.startswith("cuda")
-                       else getattr(torch.backends, "mps", None) is not None
-                       and torch.backends.mps.is_available())
-            if present:
-                a = torch.randn(64, 64, generator=torch.Generator().manual_seed(0))
-                x = a.to(name).requires_grad_(True)
-                y = torch.tanh(x @ x).sum()
-                y.backward()
-                ref = torch.tanh(a @ a).sum().item()
-                ok = bool(torch.isfinite(x.grad).all().item()) and abs(y.item() - ref) < 1e-3 * (1 + abs(ref))
-        except Exception:
-            ok = False
-        _GPU_OK[name] = ok
-    return _GPU_OK[name]
 
 
 def get_device(name=None):
     """Best working device (CUDA > MPS > CPU), each GPU checked by `gpu_ok`.
-    `name` or the DEVICE env var forces one: auto | cpu | cuda | mps."""
-    name = (name or os.environ.get("DEVICE", "auto")).lower()
+    `name`, or the FIELDSENSE_DEVICE (or older DEVICE) env var, forces one:
+    auto | gpu | cpu | cuda | mps."""
+    env = os.environ.get("FIELDSENSE_DEVICE") or os.environ.get("DEVICE") or "auto"
+    name = (name or env).lower()
+    name = "auto" if name == "gpu" else name
     if name == "cpu":
         print("Using CPU")
         return torch.device("cpu")

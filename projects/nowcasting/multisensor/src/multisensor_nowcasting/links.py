@@ -85,7 +85,7 @@ def _model(network: str):
         rnn_input_size=len(norm["mean_dynamic"]), rnn_n_features=cfg["rnn_n_features"],
         metadata_input_size=len(norm["mean_metadata"]),
         metadata_n_features=cfg["metadata_n_features"], pretrained=False)
-    model.load_state_dict(torch.load(d / "model.pt"))
+    model.load_state_dict(torch.load(d / "model.pt", map_location="cpu"))
     model.eval()
     return model, cfg, cal["gate"], scale
 

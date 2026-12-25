@@ -22,6 +22,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from core.device import device_of, pick_device
+
 LOG_CHANNELS = (0, 1, 2)          # rain, attenuation, coverage: log1p; length: / 10 km
 
 
@@ -71,19 +73,23 @@ def _targets(y: np.ndarray, mask: np.ndarray):
 
 
 def fit(model: nn.Module, x_train, y_train, mask, x_val=None, y_val=None, epochs: int = 30,
-        batch: int = 16, lr: float = 2e-3, seed: int = 0, augment: bool = True) -> list:
+        batch: int = 16, lr: float = 2e-3, seed: int = 0, augment: bool = True,
+        device: str = "auto") -> list:
     """Adam on the masked log1p MSE; keeps the weights of the best validation epoch.
 
     ``augment``: random horizontal / vertical flips of each batch (the rain field has no
     preferred direction; the link layout does, so flips also widen the geometries seen).
+    ``device``: see ``core.device``; the model stays there and :func:`predict` follows it.
     Returns one ``{"epoch", "train", "val"}`` row per epoch.
     """
+    dev = pick_device(device)
+    model.to(dev)
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     xt, (yt, wt) = transform_inputs(x_train), _targets(y_train, mask)
     has_val = x_val is not None and len(x_val)
     if has_val:
-        xv, (yv, wv) = transform_inputs(x_val), _targets(y_val, mask)
+        xv, yv, wv = (t.to(dev) for t in (transform_inputs(x_val), *_targets(y_val, mask)))
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     history, best = [], (np.inf, None)
     for epoch in range(1, epochs + 1):
@@ -92,7 +98,7 @@ def fit(model: nn.Module, x_train, y_train, mask, x_val=None, y_val=None, epochs
         losses = []
         for s in range(0, len(order), batch):
             i = torch.from_numpy(order[s:s + batch])
-            xb, yb, wb = xt[i], yt[i], wt[i]
+            xb, yb, wb = xt[i].to(dev), yt[i].to(dev), wt[i].to(dev)
             if augment:
                 dims = [d for d, flip in ((-1, rng.random() < 0.5), (-2, rng.random() < 0.5)) if flip]
                 if dims:
@@ -118,7 +124,7 @@ def fit(model: nn.Module, x_train, y_train, mask, x_val=None, y_val=None, epochs
 def predict(model: nn.Module, x: np.ndarray, batch: int = 64) -> np.ndarray:
     """Rain field ``(n, H, W)`` in the target's units."""
     model.eval()
-    xt = transform_inputs(x)
+    xt, dev = transform_inputs(x), device_of(model)
     with torch.no_grad():
-        out = torch.cat([model(xt[s:s + batch]) for s in range(0, len(xt), batch)])
+        out = torch.cat([model(xt[s:s + batch].to(dev)).cpu() for s in range(0, len(xt), batch)])
     return np.expm1(np.clip(out.numpy(), 0, None))

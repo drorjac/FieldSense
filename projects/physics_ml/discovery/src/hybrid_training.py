@@ -34,6 +34,7 @@ from sklearn.model_selection import train_test_split
 from hybrid_nn import create_hybrid_model, prepare_sequences
 from rain_simulator import RainAttenuationGenerator, RainParams
 
+from core.device import device_of, pick_device
 from core.itu_p838 import get_k_alpha
 
 
@@ -52,6 +53,7 @@ class TrainingConfig:
     joint_epochs: int = 20                  # = sum(stage_epochs), same budget
     joint_lr: float = 1e-4
     seed: int = 42
+    device: str = "auto"                    # see core.device
 
 
 def dataset(freq_ghz: float, noise_db: float, n_samples: int = 10_000,
@@ -70,10 +72,11 @@ def dataset(freq_ghz: float, noise_db: float, n_samples: int = 10_000,
             "train": (r_train, a_train), "val": (r_val, a_val), "test": (r_te, a_te)}
 
 
-def _tensors(split, n, seed):
+def _tensors(split, n, seed, device):
     np.random.seed(seed)                    # prepare_sequences draws noise
     r, a = split
-    return prepare_sequences(np.asarray(r)[:n], np.asarray(a)[:n])
+    x, y = prepare_sequences(np.asarray(r)[:n], np.asarray(a)[:n])
+    return x.to(device), y.to(device)
 
 
 def _batches(x, y, size):
@@ -117,8 +120,9 @@ def _set_trainable(module, flag):
 
 def train(model, data: dict, cfg: TrainingConfig, method: str = "joint") -> dict:
     """Train ``model`` on ``data`` by ``method`` ("staged" or "joint")."""
-    x_tr, y_tr = _tensors(data["train"], cfg.n_train, cfg.seed)
-    x_va, y_va = _tensors(data["val"], cfg.n_val, cfg.seed + 1)
+    device = pick_device(cfg.device)
+    x_tr, y_tr = _tensors(data["train"], cfg.n_train, cfg.seed, device)
+    x_va, y_va = _tensors(data["val"], cfg.n_val, cfg.seed + 1, device)
     history = {k: [] for k in ("stage", "train_loss", "val_loss", "gate", "k", "alpha")}
 
     if method == "joint":
@@ -131,6 +135,7 @@ def train(model, data: dict, cfg: TrainingConfig, method: str = "joint") -> dict
     else:
         raise ValueError(f"method must be 'staged' or 'joint', got {method!r}")
 
+    model.to(device)
     for stage, epochs, lr, params, loss_fn in plan:
         _set_trainable(model, stage == "joint")
         if stage == "branches":
@@ -149,7 +154,7 @@ def train(model, data: dict, cfg: TrainingConfig, method: str = "joint") -> dict
 
 def evaluate(model, data: dict, cfg: TrainingConfig) -> dict:
     """Test RMSE of the fused output and of each branch alone, and mean gate."""
-    x, y = _tensors(data["test"], len(data["test"][0]), cfg.seed + 2)
+    x, y = _tensors(data["test"], len(data["test"][0]), cfg.seed + 2, device_of(model))
     model.eval()
     with torch.no_grad():
         out = model(x, link_length=cfg.link_length_km, baseline=cfg.baseline_db)
