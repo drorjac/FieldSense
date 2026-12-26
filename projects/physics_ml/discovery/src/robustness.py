@@ -5,7 +5,7 @@ varies), four retrievals, and two kinds of trouble:
 
 corruptions   what the instrument does: noise of several shapes *at the same standard deviation*,
               quantization, baseline drift, wet antenna, spikes, missing samples
-attacks       what an adversary does: the worst change of the reported signal with every sample
+attacks       what somebody could do on purpose: the worst change of the reported signal with every sample
               moved by at most ``eps`` dB (PGD), next to random changes of the same size
 
     from robustness import Config, make_data, train_all, corruption_table, attack_table
@@ -57,7 +57,7 @@ class Config:
     epochs: int = 25
     batch: int = 128
     lr: float = 3e-3
-    train_eps_db: float = 1.0         # budget of adversarial training
+    train_eps_db: float = 1.0         # budget of worst-case training
     seeds: tuple = (0, 1, 2)
     wet_mm_h: float = 2.0             # "rain" for the hide-rain metric
 
@@ -224,7 +224,7 @@ def _augment(x: np.ndarray, rain: np.ndarray, rng) -> np.ndarray:
 
 
 def train(model, cfg: Config, seed: int, defence: str = "none", device: str = "auto"):
-    """Fit on simulated windows. ``defence``: none, augment (random corruption) or adversarial (PGD).
+    """Fit on simulated windows. ``defence``: none, augment (random corruption) or worst_case (PGD).
     ``device``: see ``core.device``; the model stays there."""
     dev = pick_device(device)
     model.to(dev)
@@ -240,7 +240,7 @@ def train(model, cfg: Config, seed: int, defence: str = "none", device: str = "a
             if defence == "augment":
                 xb = _augment(xb, tr["rain"][idx], rng)
             xb, yb = torch.from_numpy(xb).to(dev), y[idx]
-            if defence == "adversarial":
+            if defence == "worst_case":
                 eps = float(rng.uniform(0, cfg.train_eps_db))
                 xb = pgd(model, xb, yb, eps, steps=3, goal="error")
             model.train()
@@ -258,7 +258,7 @@ def train(model, cfg: Config, seed: int, defence: str = "none", device: str = "a
 
 MODELS = {"power law": (PowerLaw, None), "GRU": (Gru, "none"), "hybrid": (Hybrid, "none"),
           "hybrid + augmentation": (Hybrid, "augment"),
-          "hybrid + adversarial training": (Hybrid, "adversarial")}
+          "hybrid + worst-case training": (Hybrid, "worst_case")}
 
 
 def train_all(cfg: Config, names=tuple(MODELS), log=print, device: str = "auto") -> dict:

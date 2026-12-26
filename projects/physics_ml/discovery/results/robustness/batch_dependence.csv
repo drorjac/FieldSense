@@ -11,6 +11,6 @@ hybrid,2,0.051727,0.2554
 hybrid + augmentation,0,0.14041,0.60058
 hybrid + augmentation,1,0.069782,0.72475
 hybrid + augmentation,2,0.056657,0.55723
-hybrid + adversarial training,0,0.12411,0.86271
-hybrid + adversarial training,1,0.072017,0.46357
-hybrid + adversarial training,2,0.064504,0.49202
+hybrid + worst-case training,0,0.12411,0.86271
+hybrid + worst-case training,1,0.072017,0.46357
+hybrid + worst-case training,2,0.064504,0.49202
