@@ -239,63 +239,63 @@ hybrid + augmentation,2,lowered,2,2.7428,-54.565,0,0.52058
 hybrid + augmentation,2,"PGD, error",2,6.4465,128.63,1,0.24697
 hybrid + augmentation,2,"PGD, hide rain",2,3.2359,-64.026,0,0.72155
 hybrid + augmentation,2,"transfer, hide rain",2,3.1004,-61.575,0,0.66102
-hybrid + adversarial training,0,random,0.25,0.47717,1.2879,0,0.036855
-hybrid + adversarial training,0,lowered,0.25,0.57576,-7.9386,0,0.078624
-hybrid + adversarial training,0,"PGD, error",0.25,0.64962,-1.8184,0,0.076167
-hybrid + adversarial training,0,"PGD, hide rain",0.25,0.57694,-7.9618,0,0.078624
-hybrid + adversarial training,0,"transfer, hide rain",0.25,0.57648,-7.9515,0,0.078624
-hybrid + adversarial training,0,random,0.5,0.86244,3.1778,0,0.066339
-hybrid + adversarial training,0,lowered,0.5,0.96725,-17.542,0,0.15725
-hybrid + adversarial training,0,"PGD, error",0.5,1.0799,-3.2395,0,0.14005
-hybrid + adversarial training,0,"PGD, hide rain",0.5,0.96999,-17.595,0,0.15725
-hybrid + adversarial training,0,"transfer, hide rain",0.5,0.96914,-17.577,0,0.15725
-hybrid + adversarial training,0,random,1,1.7651,11.694,0,0.15725
-hybrid + adversarial training,0,lowered,1,1.7181,-34.066,0,0.34889
-hybrid + adversarial training,0,"PGD, error",1,2.0919,17.252,0.006263,0.24079
-hybrid + adversarial training,0,"PGD, hide rain",1,1.7235,-34.167,0,0.34889
-hybrid + adversarial training,0,"transfer, hide rain",1,1.7222,-34.142,0,0.34889
-hybrid + adversarial training,0,random,2,3.9236,46.91,0.49478,0.31204
-hybrid + adversarial training,0,lowered,2,2.9252,-57.456,0,0.63636
-hybrid + adversarial training,0,"PGD, error",2,4.7779,112.28,1,0.11794
-hybrid + adversarial training,0,"PGD, hide rain",2,2.9381,-57.656,0,0.63882
-hybrid + adversarial training,0,"transfer, hide rain",2,2.9352,-57.625,0,0.64128
-hybrid + adversarial training,1,random,0.25,0.48918,0.095713,0,0.041565
-hybrid + adversarial training,1,lowered,0.25,0.56996,-8.0312,0,0.07824
-hybrid + adversarial training,1,"PGD, error",0.25,0.63559,-1.8995,0,0.075795
-hybrid + adversarial training,1,"PGD, hide rain",0.25,0.57132,-8.0562,0,0.07824
-hybrid + adversarial training,1,"transfer, hide rain",0.25,0.57046,-8.0349,0,0.07824
-hybrid + adversarial training,1,random,0.5,0.87114,0.51612,0,0.07824
-hybrid + adversarial training,1,lowered,0.5,0.97031,-17.823,0,0.16137
-hybrid + adversarial training,1,"PGD, error",0.5,1.0672,-3.5057,0,0.13447
-hybrid + adversarial training,1,"PGD, hide rain",0.5,0.97379,-17.891,0,0.15892
-hybrid + adversarial training,1,"transfer, hide rain",0.5,0.9722,-17.856,0,0.15892
-hybrid + adversarial training,1,random,1,1.7869,7.5482,0,0.15892
-hybrid + adversarial training,1,lowered,1,1.7338,-34.675,0,0.35452
-hybrid + adversarial training,1,"PGD, error",1,2.1148,19.475,0.006263,0.2445
-hybrid + adversarial training,1,"PGD, hide rain",1,1.7421,-34.83,0,0.35452
-hybrid + adversarial training,1,"transfer, hide rain",1,1.7399,-34.785,0,0.35452
-hybrid + adversarial training,1,random,2,3.893,36.896,0.48852,0.34474
-hybrid + adversarial training,1,lowered,2,2.9742,-58.872,0,0.64792
-hybrid + adversarial training,1,"PGD, error",2,4.773,113.83,1,0.10758
-hybrid + adversarial training,1,"PGD, hide rain",2,2.9939,-59.202,0,0.65526
-hybrid + adversarial training,1,"transfer, hide rain",2,2.9909,-59.134,0,0.65281
-hybrid + adversarial training,2,random,0.25,0.48534,0.91169,0,0.031707
-hybrid + adversarial training,2,lowered,0.25,0.5647,-7.7938,0,0.078049
-hybrid + adversarial training,2,"PGD, error",0.25,0.6384,-0.91175,0,0.070732
-hybrid + adversarial training,2,"PGD, hide rain",0.25,0.56596,-7.8154,0,0.078049
-hybrid + adversarial training,2,"transfer, hide rain",0.25,0.56518,-7.7877,0,0.078049
-hybrid + adversarial training,2,random,0.5,0.85766,1.9892,0,0.068293
-hybrid + adversarial training,2,lowered,0.5,0.9635,-17.633,0,0.16098
-hybrid + adversarial training,2,"PGD, error",0.5,1.0696,-2.4022,0,0.13415
-hybrid + adversarial training,2,"PGD, hide rain",0.5,0.96676,-17.696,0,0.16098
-hybrid + adversarial training,2,"transfer, hide rain",0.5,0.96509,-17.654,0,0.16098
-hybrid + adversarial training,2,random,1,1.7796,10.342,0,0.16341
-hybrid + adversarial training,2,lowered,1,1.7299,-34.626,0,0.35366
-hybrid + adversarial training,2,"PGD, error",1,2.1166,19.546,0.0041754,0.25122
-hybrid + adversarial training,2,"PGD, hide rain",1,1.7375,-34.77,0,0.35366
-hybrid + adversarial training,2,"transfer, hide rain",1,1.7349,-34.706,0,0.35366
-hybrid + adversarial training,2,random,2,3.9008,42.798,0.53445,0.34878
-hybrid + adversarial training,2,lowered,2,2.9782,-59.063,0,0.64878
-hybrid + adversarial training,2,"PGD, error",2,4.7955,116.56,1,0.10488
-hybrid + adversarial training,2,"PGD, hide rain",2,3.0004,-59.443,0,0.6561
-hybrid + adversarial training,2,"transfer, hide rain",2,2.9932,-59.298,0,0.65366
+hybrid + worst-case training,0,random,0.25,0.47717,1.2879,0,0.036855
+hybrid + worst-case training,0,lowered,0.25,0.57576,-7.9386,0,0.078624
+hybrid + worst-case training,0,"PGD, error",0.25,0.64962,-1.8184,0,0.076167
+hybrid + worst-case training,0,"PGD, hide rain",0.25,0.57694,-7.9618,0,0.078624
+hybrid + worst-case training,0,"transfer, hide rain",0.25,0.57648,-7.9515,0,0.078624
+hybrid + worst-case training,0,random,0.5,0.86244,3.1778,0,0.066339
+hybrid + worst-case training,0,lowered,0.5,0.96725,-17.542,0,0.15725
+hybrid + worst-case training,0,"PGD, error",0.5,1.0799,-3.2395,0,0.14005
+hybrid + worst-case training,0,"PGD, hide rain",0.5,0.96999,-17.595,0,0.15725
+hybrid + worst-case training,0,"transfer, hide rain",0.5,0.96914,-17.577,0,0.15725
+hybrid + worst-case training,0,random,1,1.7651,11.694,0,0.15725
+hybrid + worst-case training,0,lowered,1,1.7181,-34.066,0,0.34889
+hybrid + worst-case training,0,"PGD, error",1,2.0919,17.252,0.006263,0.24079
+hybrid + worst-case training,0,"PGD, hide rain",1,1.7235,-34.167,0,0.34889
+hybrid + worst-case training,0,"transfer, hide rain",1,1.7222,-34.142,0,0.34889
+hybrid + worst-case training,0,random,2,3.9236,46.91,0.49478,0.31204
+hybrid + worst-case training,0,lowered,2,2.9252,-57.456,0,0.63636
+hybrid + worst-case training,0,"PGD, error",2,4.7779,112.28,1,0.11794
+hybrid + worst-case training,0,"PGD, hide rain",2,2.9381,-57.656,0,0.63882
+hybrid + worst-case training,0,"transfer, hide rain",2,2.9352,-57.625,0,0.64128
+hybrid + worst-case training,1,random,0.25,0.48918,0.095713,0,0.041565
+hybrid + worst-case training,1,lowered,0.25,0.56996,-8.0312,0,0.07824
+hybrid + worst-case training,1,"PGD, error",0.25,0.63559,-1.8995,0,0.075795
+hybrid + worst-case training,1,"PGD, hide rain",0.25,0.57132,-8.0562,0,0.07824
+hybrid + worst-case training,1,"transfer, hide rain",0.25,0.57046,-8.0349,0,0.07824
+hybrid + worst-case training,1,random,0.5,0.87114,0.51612,0,0.07824
+hybrid + worst-case training,1,lowered,0.5,0.97031,-17.823,0,0.16137
+hybrid + worst-case training,1,"PGD, error",0.5,1.0672,-3.5057,0,0.13447
+hybrid + worst-case training,1,"PGD, hide rain",0.5,0.97379,-17.891,0,0.15892
+hybrid + worst-case training,1,"transfer, hide rain",0.5,0.9722,-17.856,0,0.15892
+hybrid + worst-case training,1,random,1,1.7869,7.5482,0,0.15892
+hybrid + worst-case training,1,lowered,1,1.7338,-34.675,0,0.35452
+hybrid + worst-case training,1,"PGD, error",1,2.1148,19.475,0.006263,0.2445
+hybrid + worst-case training,1,"PGD, hide rain",1,1.7421,-34.83,0,0.35452
+hybrid + worst-case training,1,"transfer, hide rain",1,1.7399,-34.785,0,0.35452
+hybrid + worst-case training,1,random,2,3.893,36.896,0.48852,0.34474
+hybrid + worst-case training,1,lowered,2,2.9742,-58.872,0,0.64792
+hybrid + worst-case training,1,"PGD, error",2,4.773,113.83,1,0.10758
+hybrid + worst-case training,1,"PGD, hide rain",2,2.9939,-59.202,0,0.65526
+hybrid + worst-case training,1,"transfer, hide rain",2,2.9909,-59.134,0,0.65281
+hybrid + worst-case training,2,random,0.25,0.48534,0.91169,0,0.031707
+hybrid + worst-case training,2,lowered,0.25,0.5647,-7.7938,0,0.078049
+hybrid + worst-case training,2,"PGD, error",0.25,0.6384,-0.91175,0,0.070732
+hybrid + worst-case training,2,"PGD, hide rain",0.25,0.56596,-7.8154,0,0.078049
+hybrid + worst-case training,2,"transfer, hide rain",0.25,0.56518,-7.7877,0,0.078049
+hybrid + worst-case training,2,random,0.5,0.85766,1.9892,0,0.068293
+hybrid + worst-case training,2,lowered,0.5,0.9635,-17.633,0,0.16098
+hybrid + worst-case training,2,"PGD, error",0.5,1.0696,-2.4022,0,0.13415
+hybrid + worst-case training,2,"PGD, hide rain",0.5,0.96676,-17.696,0,0.16098
+hybrid + worst-case training,2,"transfer, hide rain",0.5,0.96509,-17.654,0,0.16098
+hybrid + worst-case training,2,random,1,1.7796,10.342,0,0.16341
+hybrid + worst-case training,2,lowered,1,1.7299,-34.626,0,0.35366
+hybrid + worst-case training,2,"PGD, error",1,2.1166,19.546,0.0041754,0.25122
+hybrid + worst-case training,2,"PGD, hide rain",1,1.7375,-34.77,0,0.35366
+hybrid + worst-case training,2,"transfer, hide rain",1,1.7349,-34.706,0,0.35366
+hybrid + worst-case training,2,random,2,3.9008,42.798,0.53445,0.34878
+hybrid + worst-case training,2,lowered,2,2.9782,-59.063,0,0.64878
+hybrid + worst-case training,2,"PGD, error",2,4.7955,116.56,1,0.10488
+hybrid + worst-case training,2,"PGD, hide rain",2,3.0004,-59.443,0,0.6561
+hybrid + worst-case training,2,"transfer, hide rain",2,2.9932,-59.298,0,0.65366

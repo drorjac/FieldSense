@@ -23,7 +23,7 @@ physics-aware method finds what the physics says is there:
   smooths away the gradients advection lives in.
 - **The hybrid is as fragile as the power law inside it.** Quantization to 1 dB is mild (RMSE 0.28 to 0.61 mm/h);
   a constant 1 dB offset or wet antenna costs 1.7-2.2. Lowering the signal by 1 dB hides about a third of the rain in
-  both models, and neither augmentation nor adversarial training stops an optimised attack from doing so
+  both models, and neither augmentation nor worst-case training stops an optimised attack from doing so
   (`notebooks/robustness.ipynb`).
 
 ## Quick start

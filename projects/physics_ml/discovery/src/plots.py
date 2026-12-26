@@ -83,7 +83,7 @@ def training_histories(results: dict, itu: tuple):
 _MODEL_STYLE = {"power law": (vs.INK_PRIMARY, "--"), "GRU": (vs.INK_MUTED, "-"),
                 "hybrid": (vs.SERIES["stratiform"], "-"),
                 "hybrid + augmentation": (vs.SERIES["convective"], "-"),
-                "hybrid + adversarial training": (vs.SERIES["frontal"], "-")}
+                "hybrid + worst-case training": (vs.SERIES["frontal"], "-")}
 
 
 def _curves(ax, t: pd.DataFrame, x: str, y: str, models, clean: pd.Series | None = None):

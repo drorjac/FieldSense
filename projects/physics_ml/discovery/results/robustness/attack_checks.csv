@@ -3,4 +3,4 @@ power law,0.33796,0.33796,0.33796,1,0.33796
 GRU,0.38426,0.38426,0.36111,1,
 hybrid,0.32057,0.311,0.32057,1,
 hybrid + augmentation,0.36967,0.36967,0.35545,1,
-hybrid + adversarial training,0.3445,0.3445,0.3445,1,
+hybrid + worst-case training,0.3445,0.3445,0.3445,1,
